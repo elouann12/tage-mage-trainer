@@ -1,0 +1,15 @@
+// Ordre d'affichage du parcours (programme AST Prep).
+// Pour ajouter un chapitre : crée un fichier dans ce dossier sur le modèle des autres,
+// importe-le ici et place-le dans la liste à la bonne position.
+import divisibilite from './divisibilite.js';
+import relatifs from './relatifs.js';
+import calculMental from './calcul-mental.js';
+import premiers from './premiers.js';
+import carresCubes from './carres-cubes.js';
+import racines from './racines.js';
+import puissances from './puissances.js';
+import fractions from './fractions.js';
+import produitCroix from './produit-croix.js';
+import alphabet from './alphabet.js';
+
+export const CHAPTERS = [divisibilite, relatifs, calculMental, premiers, carresCubes, racines, puissances, fractions, produitCroix, alphabet];
