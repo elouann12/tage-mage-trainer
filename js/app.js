@@ -19,6 +19,7 @@ const GAMES = {
   intrus: { name: 'Trouve l’intrus', sub: '8 séries : une seule réponse ne colle pas', xp: 8 },
 };
 const starRow = n => `<span class="stars" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${ICON.star}</i>`).join('')}</span>`;
+const qsize = q => { const n = q.replace(/<[^>]+>/g, '').length; return n > 48 ? ' xs' : n > 9 ? ' sm' : ''; };
 const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function toast(html) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html; $('#toasts').append(t); setTimeout(() => t.remove(), 4200); }
 function addXp(n) { const L = level(S.xp); S.xp += n; const L2 = level(S.xp); if (L2 > L) toast(`<b>Niveau ${L2}</b> atteint : ${rank(L2)}`); }
@@ -136,7 +137,7 @@ function ask() {
     : it.t === 'qcm' ? `<div class="qcm">${it.c.map((c, j) => `<button data-qc="${j}"><b>${L[j]}</b><span>${c}</span></button>`).join('')}</div>`
       : `<form class="ans" id="f" autocomplete="off">${it.neg ? '<button type="button" class="neg" data-neg aria-label="Changer le signe">±</button>' : ''}<input id="in" ${it.t === 'num' ? 'inputmode="decimal"' : 'autocapitalize="characters" maxlength="1"'} aria-label="Ta réponse" placeholder="${it.t === 'let' ? 'Une lettre' : 'Ta réponse'}"><button class="btn k" id="go">Valider</button></form>`;
   $('#stage').innerHTML = `<div class="top">${head()}<span class="clock" id="clock"></span></div>${progress()}
-  <div class="read"><div class="q${it.q.replace(/<[^>]+>/g, '').length > 14 ? ' sm' : ''}${it.q.length > 60 ? ' xs' : ''}">${it.q}</div></div>${zone}<div class="fb" id="fb"></div>
+  <div class="read"><div class="q${qsize(it.q)}">${it.q}</div></div>${zone}<div class="fb" id="fb"></div>
   <p class="hint kbd">${it.t === 'yn' ? 'Touches O / N' : it.t === 'qcm' ? 'Touches ' + 'ABCDE'.slice(0, it.c.length).split('').join(', ') : 'Entrée pour valider'}</p>`;
   clock(); const inp = $('#in'); if (inp) inp.focus({ preventScroll: true });
 }

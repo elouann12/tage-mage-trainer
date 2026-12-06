@@ -7,7 +7,7 @@ export default {
   intro: 'Résoudre une proportionnalité en deux lignes, et repérer le piège de la proportionnalité inverse.',
   lesson: [
     { h: 'Quand l’utiliser', p: 'Dès que deux grandeurs sont <b>proportionnelles</b> (doubler l’une double l’autre) et que tu connais 3 valeurs sur 4. Prix et quantité, distance et temps à vitesse constante, recette et nombre de personnes, échelle d’une carte…' },
-    { h: 'La méthode', html: '<div class="cross"><span>a</span><span>b</span><span>c</span><span class="q">?</span></div>', rules: [['Tableau', 'une colonne par grandeur, même unité dans chaque colonne', 'a → b, c → ?'], ['Formule', 'a × ? = b × c, donc ? = b × c ÷ a', '4 → 10, 6 → 10 × 6 ÷ 4 = 15']],
+    { h: 'La méthode', html: '<div class="cross"><span>a</span><span>b</span><span>c</span><span class="cq">?</span></div>', rules: [['Tableau', 'une colonne par grandeur, même unité dans chaque colonne', 'a → b, c → ?'], ['Formule', 'a × ? = b × c, donc ? = b × c ÷ a', '4 → 10, 6 → 10 × 6 ÷ 4 = 15']],
       tip: 'Simplifie avant de multiplier : 10 ÷ 4 = 2,5 puis × 6. Et supprime les zéros en trop quand on parle en milliers ou en millions.' },
     { h: 'Exemple type', p: '25 chocolats coûtent 15 €. Combien de chocolats pour 21 € ? → 25 × 21 ÷ 15 = 25 × 7 ÷ 5 = 35.',
       check: { q: 'Sur une carte, 3 cm représentent 12 km. Combien de km pour 7 cm ?', a: '12 × 7 ÷ 3 = 4 × 7 = 28 km.' } },
