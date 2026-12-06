@@ -49,3 +49,19 @@ export function wrongs(it, k = 3) {
   for (const x of shuf(c)) { const y = +(+x).toFixed(dec); const s = dec ? fr(y) : g(y); if (y !== v && (v < 0 || y >= 0) && s !== right) out.add(s); if (out.size >= k) break; }
   return [...out];
 }
+
+// Écriture d'expressions : 3x − 5, −x + 7, 2x + 3y = 17, x² − 7x + 10
+const co = (a, v, first) => { if (!a) return ''; const s = a < 0 ? '−' : '+', m = Math.abs(a), t = (m === 1 && v ? '' : g(m)) + v; return first ? (a < 0 ? '−' : '') + t : ` ${s} ${t}`; };
+export function terms(list) { let out = '', first = true; for (const [a, v] of list) { if (!a) continue; out += co(a, v, first); first = false; } return out || '0'; }
+export const lin = (a, b) => terms([[a, 'x'], [b, '']]);
+export const lin2 = (a, b, c) => `${terms([[a, 'x'], [b, 'y']])} = ${g(c)}`;
+export const poly2 = (a, b, c) => terms([[a, 'x²'], [b, 'x'], [c, '']]);
+
+// Problèmes écrits : chaque modèle renvoie { txt, def, ask, eq, traps, sol, unit, steps, why }.
+// On en tire deux exercices : traduire l'énoncé (mise) et le résoudre (pb).
+export function problemSet(T) {
+  return {
+    mise: () => { const t = rnd(T)(), traps = shuf([...new Set(t.traps)].filter(x => x !== t.eq)).slice(0, 3); return { q: `${t.txt} ${t.def}`, t: 'qcm', c: shuf([t.eq, ...traps]), v: t.eq, a: t.eq, x: t.why }; },
+    pb: () => { const t = rnd(T)(); return { q: `${t.txt} ${t.ask}`, t: 'num', neg: t.sol < 0, v: t.sol, a: g(t.sol) + (t.unit ? ' ' + t.unit : ''), s: g(t.sol), x: `${t.def} ${t.eq}. ${t.steps}` }; },
+  };
+}

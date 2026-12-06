@@ -97,7 +97,7 @@ button{font:inherit;color:inherit}
 .game.dark{background:var(--asph);color:#f2f2ef;border-color:var(--asph)}.game.dark .grec{background:#2c2e33}
 
 /* jeu */
-.play{padding-top:16px}.pw{max-width:860px}.ptop{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mut);font-size:14px;margin-bottom:8px}.ptop>span{text-align:right}
+.play{padding-top:16px}.pw{max-width:860px}.ptop{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mut);font-size:14px;margin-bottom:8px}.ptop>span{text-align:right}.ptop .lnk{white-space:nowrap;flex:none}
 .stage{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,32px);min-height:500px;display:flex;flex-direction:column}
 .stage.fok{animation:fok .5s}.stage.fko{animation:fko .5s}@keyframes fok{30%{box-shadow:0 0 0 4px var(--ok)}}@keyframes fko{30%{box-shadow:0 0 0 4px var(--ko)}}
 .top{font-size:14px;display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;color:var(--mut)}.clock{color:var(--ink);font-weight:700;white-space:nowrap}

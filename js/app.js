@@ -17,6 +17,7 @@ const GAMES = {
   vf: { name: 'Vrai ou faux', sub: '45 secondes d’affirmations : tranche vite', xp: 5 },
   paires: { name: 'Paires', sub: 'Associe 6 questions à leur réponse', xp: 3 },
   intrus: { name: 'Trouve l’intrus', sub: '8 séries : une seule réponse ne colle pas', xp: 8 },
+  mise: { name: 'Mise en équation', sub: '8 problèmes écrits à traduire en équation, sans calculer', xp: 10 },
 };
 const starRow = n => `<span class="stars" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${ICON.star}</i>`).join('')}</span>`;
 const qsize = q => { const n = q.replace(/<[^>]+>/g, '').length; return n > 48 ? ' xs' : n > 9 ? ' sm' : ''; };
@@ -84,7 +85,7 @@ function lesson(c) {
   <div class="row">${S.read[c.id] ? '' : `<button class="btn" data-read="${c.id}">J’ai lu ce cours · +20 XP</button>`}<a class="btn k" href="#${c.id}-jeux">Passer aux jeux</a></div></div></div>`;
 }
 function gamesGrid(c) {
-  const list = Object.entries(GAMES).filter(([k]) => (k !== 'intrus' || c.intrus) && (k !== 'paires' || !c.noPairs));
+  const list = Object.entries(GAMES).filter(([k]) => (k !== 'intrus' || c.intrus) && (k !== 'mise' || c.mise) && (k !== 'paires' || !c.noPairs));
   const rec = k => { const v = S.best[c.id + ':' + k]; if (v == null) return 'Pas encore joué'; return k === 'quiz' ? `Meilleur : ${v} %` : k === 'paires' ? `Record : ${mmss(v)}` : `Record : ${v}`; };
   const e = errList(c.id).length;
   return `<div class="games">${list.map(([k, gm]) => `<button class="game card" data-game="${k}" data-ch="${c.id}"><span class="gn">${gm.name}</span><span class="mut">${gm.sub}</span><span class="sm grec">${rec(k)}</span></button>`).join('')}
@@ -96,7 +97,7 @@ let R = null, tick = null, tmo = null;
 function stopRun() { clearInterval(tick); clearTimeout(tmo); R = null; }
 function wkey(c) { const w = c.w || {}, ks = Object.keys(c.gens), tot = ks.reduce((s, k) => s + (w[k] || 1), 0); let r = Math.random() * tot; for (const k of ks) { r -= w[k] || 1; if (r < 0) return k; } return ks[0]; }
 function mkItem(c, k) {
-  if (k === 'intrus') { if (!c.intrus) k = null; else return { ...c.intrus(), ch: c.id, gk: 'intrus' }; }
+  if (k === 'intrus' || k === 'mise') { if (!c[k]) k = null; else return { ...c[k](), ch: c.id, gk: k }; }
   if (!k || !c.gens[k]) k = wkey(c);
   const it = c.gens[k](); return { ...it, ch: c.id, gk: k, s: it.s ?? it.a };
 }
@@ -104,7 +105,7 @@ function genItem() {
   const s = R.src;
   if (s.kind === 'rev') { const e = errList(s.only); if (e.length) { const tot = e.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot, id = e[0][0]; for (const [k, n] of e) { r -= n; if (r < 0) { id = k; break; } } const i = id.indexOf(':'), c = CH[id.slice(0, i)]; if (c) return mkItem(c, id.slice(i + 1)); } }
   const c = s.kind === 'chap' ? CH[s.id] : rnd(CHAPTERS);
-  return R.game === 'intrus' ? mkItem(c, 'intrus') : mkItem(c);
+  return R.game === 'intrus' || R.game === 'mise' ? mkItem(c, R.game) : mkItem(c);
 }
 function uniqueItems(n) { const out = []; for (let i = 0; i < n; i++) { let it, t = 0; do it = genItem(); while (out.some(o => o.q === it.q) && ++t < 8); out.push(it); } return out; }
 function title() { return R.src.kind === 'defi' ? 'Défi du jour' : R.src.kind === 'rev' ? 'Révision des erreurs' : `${CH[R.src.id].title} · ${GAMES[R.game].name}`; }
@@ -116,7 +117,7 @@ function start(src, game) {
   window.scrollTo(0, 0);
   if (game === 'paires') return startPairs();
   if (game === 'chrono' || game === 'vf') R.end = Date.now() + (game === 'vf' ? 45000 : 60000);
-  else R.items = uniqueItems(game === 'intrus' ? 8 : src.kind === 'rev' ? Math.min(10, Math.max(5, errList(src.only).length * 2)) : 10);
+  else R.items = uniqueItems(game === 'intrus' || game === 'mise' ? 8 : src.kind === 'rev' ? Math.min(10, Math.max(5, errList(src.only).length * 2)) : 10);
   tick = setInterval(clock, 200);
   game === 'vf' ? askVF() : ask();
 }
@@ -225,7 +226,7 @@ function finish() {
   const timedRes = R.res.filter(r => r.dt), avg = timedRes.length ? timedRes.reduce((s, r) => s + r.dt, 0) / timedRes.length / 1000 : 0;
   const key = (R.src.kind === 'chap' ? R.src.id : R.src.kind) + ':' + R.game, prev = S.best[key];
   let xp = ok * (R.src.kind === 'chap' ? GAMES[R.game].xp : 10), rec = '';
-  if (R.game === 'quiz' || R.game === 'intrus') { if (n && ok === n) { xp += 30; if (R.game === 'quiz') S.perfect++; } if (prev == null || pct > prev) { S.best[key] = pct; if (prev != null) rec = `Nouveau meilleur score (avant : ${prev} %)`; } }
+  if (R.game === 'quiz' || R.game === 'intrus' || R.game === 'mise') { if (n && ok === n) { xp += 30; if (R.game === 'quiz') S.perfect++; } if (prev == null || pct > prev) { S.best[key] = pct; if (prev != null) rec = `Nouveau meilleur score (avant : ${prev} %)`; } }
   else if (R.game === 'paires') { if (!R.miss) xp += 10; if (!R.miss && dur < 30000) S.pairsFast++; if (prev == null || dur < prev) { S.best[key] = dur; if (prev != null) rec = `Nouveau record (avant : ${mmss(prev)})`; } }
   else if (prev == null || ok > prev) { S.best[key] = ok; if (prev != null) rec = `Nouveau record (avant : ${prev})`; else if (ok) rec = 'Premier record enregistré'; }
   if (R.src.kind === 'defi' && S.defi !== today()) { xp *= 2; S.defi = today(); if (pct >= 70) S.defis++; rec = (rec ? rec + ' · ' : '') + 'XP doublés (défi du jour)'; }

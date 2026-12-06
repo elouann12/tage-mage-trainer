@@ -6,9 +6,9 @@ Plateforme d'entraînement aux automatismes du TAGE MAGE : un cours et des mini-
 
 ## Ce qu'il y a dedans
 
-- **Parcours** : un checkpoint par chapitre (4 Divisibilité, 5 Relatifs, Calcul mental, 6 Premiers, 7 Carrés & cubes, 8 Racines, 9 Puissances, 10 Fractions, 11 Produits en croix, bonus Alphabet).
+- **Parcours** : un checkpoint par chapitre (4 Divisibilité, 5 Relatifs, Calcul mental, 6 Premiers, 7 Carrés & cubes, 8 Racines, 9 Puissances, 10 Fractions, 11 Produits en croix, 12 Équations, 13 Deux inconnues, 14 Inéquations, 15 Second degré, bonus Alphabet).
 - **Cours** : règles, astuces, pièges et « Teste-toi » à révéler.
-- **Jeux** : Quiz (10 questions corrigées), Contre-la-montre (60 s), Vrai ou faux (45 s), Paires, Trouve l'intrus.
+- **Jeux** : Quiz (10 questions corrigées), Contre-la-montre (60 s), Vrai ou faux (45 s), Paires, Trouve l'intrus, Mise en équation (traduire un problème écrit).
 - **Défi du jour** (XP doublés une fois par jour) et **Révision des erreurs** (chaque type de question raté revient jusqu'à ce qu'on y réponde juste).
 - **Progression** dans le navigateur (localStorage), avec export / import par code dans les Réglages.
 
@@ -47,8 +47,16 @@ Aucun outil de build : ce sont des fichiers statiques servis tels quels par GitH
 | `neg` | `true` si la réponse peut être négative (affiche le bouton ±) |
 | `vf` | l'affirmation à juger pour une question `yn` en vrai / faux |
 
-5. Optionnel : `w` (poids des générateurs), `intrus()` (active le jeu Trouve l'intrus), `noPairs: true` (masque les paires).
+5. Optionnel : `w` (poids des générateurs), `intrus()` (active le jeu Trouve l'intrus), `mise()` (active le jeu Mise en équation), `noPairs: true` (masque les paires).
+   Pour les problèmes écrits, `problemSet(modèles)` (dans `lib.js`) fabrique à la fois `pb` (résoudre) et `mise` (traduire) à partir des mêmes modèles.
 6. Importer le fichier dans `js/chapters/index.js` et le placer dans la liste.
+
+## Vérifier avant de publier
+
+```
+node tools/check.mjs
+```
+Génère des milliers de questions de chaque type et signale toute réponse incohérente.
 
 ## Tester en local
 
