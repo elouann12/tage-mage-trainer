@@ -32,6 +32,6 @@ export default {
       const [v1, t1, v2] = rnd([[60, 2, 80], [90, 2, 60], [50, 3, 75], [100, 3, 120], [40, 3, 60]]), D = v1 * t1, r = D / v2;
       return { q: `À ${v1} km/h, un trajet dure ${t1} h. Combien d’heures à ${v2} km/h ?`, t: 'num', v: r, a: fr(r) + ' h', s: fr(r), d: [t1 * v2 / v1], x: `Distance = ${v1} × ${t1} = ${D} km ; ${D} ÷ ${v2} = ${fr(r)} h. Plus vite, donc moins longtemps.` };
     },
-    pct: () => { const b = rnd([20, 25, 40, 50, 80, 200, 24, 16]), p = rnd([5, 10, 12.5, 20, 25, 30, 40, 50, 60, 75].filter(x => (b * x / 100) % 1 === 0)), a = b * p / 100; return { q: `${g(a)} sur ${b}, ça fait combien de % ?`, t: 'num', v: p, a: fr(p) + ' %', s: fr(p), x: `${g(a)} × 100 ÷ ${b} = ${fr(p)} %.` }; },
+    pct: () => { const b = rnd([20, 25, 40, 50, 80, 200, 24, 16]), p = rnd([5, 10, 12.5, 20, 25, 30, 40, 50, 60, 75].filter(x => (b * x / 100) % 1 === 0)), a = b * p / 100; return { q: `${g(a)} sur ${b}, ça fait combien de % ?`, t: 'num', pct: true, v: p, a: fr(p) + ' %', s: fr(p), x: `${g(a)} × 100 ÷ ${b} = ${fr(p)} %.` }; },
   },
 };

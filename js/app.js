@@ -20,6 +20,8 @@ const GAMES = {
   mise: { name: 'Mise en équation', sub: '8 problèmes écrits à traduire en équation, sans calculer', xp: 10 },
 };
 const starRow = n => `<span class="stars" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${ICON.star}</i>`).join('')}</span>`;
+// Typographie française : espace insécable avant % € ? ! : ; » et après «, pour qu'aucun signe ne se retrouve seul en début de ligne.
+const nb = t => String(t ?? '').replace(/ ([%€?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 const qsize = q => { const n = q.replace(/<[^>]+>/g, '').length; return n > 48 ? ' xs' : n > 9 ? ' sm' : ''; };
 const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function toast(html) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html; $('#toasts').append(t); setTimeout(() => t.remove(), 4200); }
@@ -66,11 +68,11 @@ function badge([id, name, how]) { const d = S.badges[id]; return `<div class="ba
 /* ---------- Chapitre : cours et jeux ---------- */
 function chapter(c, tab) {
   const m = mastery(c.id), e = errList(c.id).length;
-  app.innerHTML = `<section class="band chd"><div class="wrap"><a class="back" href="#accueil">← Parcours</a>
+  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back" href="#accueil">← Parcours</a>
     <p class="sm">${c.label} · ${c.tag}</p><h1>${c.title}</h1><p class="lead">${c.intro}</p>
     <div class="chs">${starRow(stars(c.id))}<span>${m === null ? 'Pas encore joué' : `Maîtrise ${m} %`}</span>${e ? `<span>${e} erreur${e > 1 ? 's' : ''} à revoir</span>` : ''}</div>
     <div class="tabs" role="tablist"><a role="tab" href="#${c.id}" aria-selected="${tab !== 'jeux'}">Cours</a><a role="tab" href="#${c.id}-jeux" aria-selected="${tab === 'jeux'}">Jeux</a></div></div></section>
-  <section class="band"><div class="wrap">${tab === 'jeux' ? gamesGrid(c) : lesson(c)}</div></section>`;
+  <section class="band"><div class="wrap">${tab === 'jeux' ? gamesGrid(c) : lesson(c)}</div></section>`);
 }
 function block(b) {
   const html = typeof b.html === 'function' ? b.html() : b.html || '';
@@ -136,10 +138,10 @@ function ask() {
   const L = 'ABCDE';
   const zone = it.t === 'yn' ? `<div class="yn"><button data-yn="1">Oui <small class="kbd">O</small></button><button data-yn="0">Non <small class="kbd">N</small></button></div>`
     : it.t === 'qcm' ? `<div class="qcm">${it.c.map((c, j) => `<button data-qc="${j}"><b>${L[j]}</b><span>${c}</span></button>`).join('')}</div>`
-      : `<form class="ans" id="f" autocomplete="off">${it.neg ? '<button type="button" class="neg" data-neg aria-label="Changer le signe">±</button>' : ''}<input id="in" ${it.t === 'num' ? 'inputmode="decimal"' : 'autocapitalize="characters" maxlength="1"'} aria-label="Ta réponse" placeholder="${it.t === 'let' ? 'Une lettre' : 'Ta réponse'}"><button class="btn k" id="go">Valider</button></form>`;
-  $('#stage').innerHTML = `<div class="top">${head()}<span class="clock" id="clock"></span></div>${progress()}
+      : `<form class="ans" id="f" autocomplete="off">${it.neg ? '<button type="button" class="neg" data-neg aria-label="Changer le signe">±</button>' : ''}<input id="in" ${it.t === 'num' ? 'inputmode="decimal"' : 'autocapitalize="characters" maxlength="1"'} aria-label="Ta réponse" placeholder="${it.t === 'let' ? 'Une lettre' : it.pct ? 'En % (ex. 25)' : 'Ta réponse'}"><button class="btn k" id="go">Valider</button></form>`;
+  $('#stage').innerHTML = nb(`<div class="top">${head()}<span class="clock" id="clock"></span></div>${progress()}
   <div class="read"><div class="q${qsize(it.q)}">${it.q}</div></div>${zone}<div class="fb" id="fb"></div>
-  <p class="hint kbd">${it.t === 'yn' ? 'Touches O / N' : it.t === 'qcm' ? 'Touches ' + 'ABCDE'.slice(0, it.c.length).split('').join(', ') : 'Entrée pour valider'}</p>`;
+  <p class="hint kbd">${it.t === 'yn' ? 'Touches O / N' : it.t === 'qcm' ? 'Touches ' + 'ABCDE'.slice(0, it.c.length).split('').join(', ') : 'Entrée pour valider'}</p>`);
   clock(); const inp = $('#in'); if (inp) inp.focus({ preventScroll: true });
 }
 function respond(val) {
@@ -152,7 +154,7 @@ function respond(val) {
   document.querySelectorAll('[data-yn]').forEach(b => { if ((b.dataset.yn === '1') === val) b.classList.add(ok ? 'ok' : 'ko'); else if (!ok && (b.dataset.yn === '1') === it.v) b.classList.add('ok'); });
   document.querySelectorAll('[data-qc]').forEach(b => { const c = it.c[+b.dataset.qc]; if (c === it.v) b.classList.add('ok'); else if (c === val) b.classList.add('ko'); });
   const xp = R.src.kind === 'chap' ? GAMES[R.game].xp : 10;
-  $('#fb').innerHTML = ok ? `<span class="ok">Juste</span> <span class="xpf">+${xp} XP</span>` : `<span class="ko">Faux.</span> Réponse : <b>${it.a}</b>. ${it.x || ''}${R.game === 'chrono' ? '' : '<br><button class="btn k" data-nx>Suivant</button>'}`;
+  $('#fb').innerHTML = nb(ok ? `<span class="ok">Juste</span> <span class="xpf">+${xp} XP</span>` : `<span class="ko">Faux.</span> Réponse : <b>${it.a}</b>. ${it.x || ''}${R.game === 'chrono' ? '' : '<br><button class="btn k" data-nx>Suivant</button>'}`);
   if (ok || R.game === 'chrono') tmo = setTimeout(next, ok ? (R.game === 'chrono' ? 250 : 550) : 1800);
 }
 function next() {
@@ -174,7 +176,7 @@ function askVF() {
   else { const w = wrongs(it, 1); truth = !w.length || Math.random() < 0.5; stmt = `${it.q.replace(/ \?$/, '')} → <b>${truth ? it.s : w[0]}</b>`; }
   R.cur = { it, truth, stmt };
   $('#stage').innerHTML = `<div class="top">${head()}<span class="clock" id="clock"></span></div>${progress()}
-  <div class="read"><div class="q sm">${stmt}</div></div>
+  <div class="read"><div class="q sm">${nb(stmt)}</div></div>
   <div class="vf"><button data-vf="0" class="f">Faux <small class="kbd">F</small></button><button data-vf="1" class="v">Vrai <small class="kbd">V</small></button></div><div class="fb" id="fb"></div><p class="hint kbd">Touches F / V ou flèches ← →</p>`;
   clock();
 }
@@ -183,7 +185,7 @@ function respondVF(b) {
   R.res.push({ it: { ...it, q: stmt, a: truth ? 'Vrai' : `Faux (bonne réponse : ${it.a})` }, ok, val: b ? 'Vrai' : 'Faux', dt: Date.now() - R.tq });
   answer(it.ch, it.gk, ok); save();
   const st = $('#stage'); st.classList.remove('fok', 'fko'); void st.offsetWidth; st.classList.add(ok ? 'fok' : 'fko');
-  $('#fb').innerHTML = ok ? '<span class="ok">Juste</span> <span class="xpf">+5 XP</span>' : `<span class="ko">Faux.</span> ${truth ? 'C’était vrai.' : `Bonne réponse : <b>${it.a}</b>.`}`;
+  $('#fb').innerHTML = nb(ok ? '<span class="ok">Juste</span> <span class="xpf">+5 XP</span>' : `<span class="ko">Faux.</span> ${truth ? 'C’était vrai.' : `Bonne réponse : <b>${it.a}</b>.`}`);
   tmo = setTimeout(next, ok ? 300 : 1400);
 }
 
@@ -198,8 +200,8 @@ function startPairs() {
 function drawPairs() {
   $('#stage').innerHTML = `<div class="top"><span>${R.done2.size} / ${R.pairs.length} paires · ${R.miss} erreur${R.miss > 1 ? 's' : ''}</span><span class="clock" id="clock">${mmss(Date.now() - R.t0)}</span></div>
   <p class="hint" style="margin:14px 0">Touche une question, puis sa réponse.</p>
-  <div class="pairs"><div class="pcol">${R.left.map(i => `<button data-pl="${i}" class="${R.done2.has(i) ? 'done' : ''} ${R.sel === i ? 'sel' : ''}" ${R.done2.has(i) ? 'disabled' : ''}>${R.pairs[i].q}</button>`).join('')}</div>
-  <div class="pcol">${R.right.map(i => `<button data-pr="${i}" class="${R.done2.has(i) ? 'done' : ''}" ${R.done2.has(i) ? 'disabled' : ''}>${R.pairs[i].s}</button>`).join('')}</div></div>`;
+  <div class="pairs"><div class="pcol">${R.left.map(i => `<button data-pl="${i}" class="${R.done2.has(i) ? 'done' : ''} ${R.sel === i ? 'sel' : ''}" ${R.done2.has(i) ? 'disabled' : ''}>${nb(R.pairs[i].q)}</button>`).join('')}</div>
+  <div class="pcol">${R.right.map(i => `<button data-pr="${i}" class="${R.done2.has(i) ? 'done' : ''}" ${R.done2.has(i) ? 'disabled' : ''}>${nb(R.pairs[i].s)}</button>`).join('')}</div></div>`;
 }
 function pickPair(side, i) {
   if (side === 'l') { R.sel = i; return drawPairs(); }
@@ -237,12 +239,12 @@ function finish() {
   const ans = r => r.val === true ? 'Oui' : r.val === false ? 'Non' : r.val;
   R.bilan = `Bilan Circuit TAGE MAGE · ${new Date().toLocaleDateString('fr-FR')}\n${title()}\nScore : ${ok}/${n} (${pct} %) · durée ${mmss(dur)}${avg ? ` · ${fr(avg.toFixed(1))} s par question` : ''}\n` + (uniq.length ? 'Erreurs :\n' + uniq.map(r => `- ${r.it.q.replace(/<[^>]+>/g, '')} : répondu ${String(ans(r)).replace(/<[^>]+>/g, '')}, attendu ${String(r.it.a).replace(/<[^>]+>/g, '')}`).join('\n') : 'Aucune erreur') + `\nVerdict : ${vd}`;
   const back = R.src.kind === 'chap' ? `#${R.src.id}-jeux` : '#accueil';
-  $('#stage').innerHTML = `<div class="sum"><div class="finish" aria-hidden="true"></div>
+  $('#stage').innerHTML = nb(`<div class="sum"><div class="finish" aria-hidden="true"></div>
   <div class="sumhead"><div class="big">${R.game === 'paires' ? mmss(dur) : `${ok}<small>/${n}</small>`}</div>
   <div><p class="xpg">+${xp} XP</p>${st !== null ? starRow(st) : ''}<p class="mut">${R.game === 'paires' ? `${R.pairs.length} paires · ${R.miss} erreur${R.miss > 1 ? 's' : ''}` : `${pct} % de réussite${avg ? ` · ${fr(avg.toFixed(1))} s par question` : ''}`}</p>${rec ? `<p class="rec">${rec}</p>` : ''}</div></div>
   <p class="verdict">${vd}</p>
   ${uniq.length ? `<h3>À retenir</h3><ul class="errl">${uniq.map(r => `<li><span class="eq">${r.it.q}</span><span>ta réponse : ${esc(String(ans(r)).replace(/<[^>]+>/g, ''))} · attendu : <b>${r.it.a}</b></span>${r.it.x ? `<small>${r.it.x}</small>` : ''}</li>`).join('')}</ul>` : ''}
-  <div class="row"><button class="btn k" data-act="again">Rejouer</button>${bad.length && R.game !== 'paires' ? '<button class="btn" data-act="redo">Revoir mes erreurs</button>' : ''}<a class="btn" href="${back}">${R.src.kind === 'chap' ? 'Autres jeux' : 'Parcours'}</a><button class="btn" data-act="copy">Copier le bilan</button></div><p class="hint" id="cpm"></p></div>`;
+  <div class="row"><button class="btn k" data-act="again">Rejouer</button>${bad.length && R.game !== 'paires' ? '<button class="btn" data-act="redo">Revoir mes erreurs</button>' : ''}<a class="btn" href="${back}">${R.src.kind === 'chap' ? 'Autres jeux' : 'Parcours'}</a><button class="btn" data-act="copy">Copier le bilan</button></div><p class="hint" id="cpm"></p></div>`);
 }
 
 /* ---------- Trophées et réglages ---------- */

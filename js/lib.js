@@ -24,6 +24,7 @@ export const fs = (a, b) => { [a, b] = red(a, b); return b === 1 ? String(a) : `
 export const PRIMES = range(2, 101).filter(isP);
 
 // Lecture d'une réponse tapée : accepte espaces, virgule, signe −, et le %.
+// Si la question demande un pourcentage (it.pct), « 25 % » et « 25 » valent tous deux 25.
 export function pn(s) {
   s = String(s).replace(/[\s  ]/g, '').replace(/[−–]/g, '-').replace(',', '.');
   const pc = s.endsWith('%'); if (pc) s = s.slice(0, -1);
@@ -33,7 +34,7 @@ export function pn(s) {
 export function check(it, v) {
   if (it.t === 'yn' || it.t === 'qcm') return v === it.v;
   if (it.t === 'let') return String(v).trim().toUpperCase() === it.v;
-  const n = pn(v); return Number.isFinite(n) && Math.abs(n - it.v) <= (it.tol || 1e-9);
+  const n = pn(it.pct ? String(v).replace('%', '') : v); return Number.isFinite(n) && Math.abs(n - it.v) <= (it.tol || 1e-9);
 }
 
 // Mauvaises réponses plausibles (vrai/faux, paires) : celles du chapitre d'abord, puis des voisines.
