@@ -11,10 +11,11 @@ import puissances from './puissances.js';
 import fractions from './fractions.js';
 import produitCroix from './produit-croix.js';
 import pourcentages from './pourcentages.js';
+import probabilites from './probabilites.js';
 import equations from './equations.js';
 import systemes from './systemes.js';
 import inequations from './inequations.js';
 import secondDegre from './second-degre.js';
 import alphabet from './alphabet.js';
 
-export const CHAPTERS = [divisibilite, relatifs, calculMental, premiers, carresCubes, racines, puissances, fractions, produitCroix, pourcentages, equations, systemes, inequations, secondDegre, alphabet];
+export const CHAPTERS = [divisibilite, relatifs, calculMental, premiers, carresCubes, racines, puissances, fractions, produitCroix, pourcentages, probabilites, equations, systemes, inequations, secondDegre, alphabet];

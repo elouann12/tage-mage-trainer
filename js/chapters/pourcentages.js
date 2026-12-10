@@ -1,4 +1,4 @@
-import { rnd, ri, g, fr, shuf, problemSet } from '../lib.js';
+import { rnd, ri, g, fr, shuf, problemSet, gcd } from '../lib.js';
 
 const r2 = v => Math.round(v * 100) / 100;              // arrondi au centime / centième
 const P = v => `${v > 0 ? '+' : ''}${fr(r2(v))} %`;     // « +25 % », « −5,4 % »
@@ -8,6 +8,10 @@ const money = v => (Number.isInteger(v) ? g(v) : fr(v));
 const pts = n => `${fr(n)} point${n >= 2 ? 's' : ''}`;
 const c4 = v => fr(Math.round(v * 1e4) / 1e4);         // coefficient à 4 décimales au plus
 
+// Base 100 : opérations exprimées en fractions [libellé, numérateur, dénominateur]
+const OPS = [['baisse d’un quart', 3, 4], ['baisse d’un tiers', 2, 3], ['baisse de moitié', 1, 2], ['augmente de moitié', 3, 2], ['double', 2, 1], ['triple', 3, 1], ['augmente d’un quart', 5, 4], ['augmente de 20 %', 6, 5], ['baisse de 20 %', 4, 5], ['augmente d’un tiers', 4, 3]];
+const TAXES = [[10, 21], [20, 26], [0, 20], [5, 26], [25, 50], [10, 32], [20, 50], [60, 100], [0, 25], [20, 32]];
+const SHARE = [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [1, 10], [3, 10]];
 const RECIP = [[25, 20], [100, 50], [50, 100 / 3], [20, 50 / 3], [300, 75], [400, 80], [150, 60], [10, 100 / 11]];
 const INTRUS = [
   { e: '+20 %', good: ['× 1,2', 'ajouter 1/5', '× 6/5'], bad: [['+10 % puis +10 %', '1,1 × 1,1 = 1,21, soit +21 %'], ['× 0,2', 'c’est prendre 20 %, pas ajouter 20 %'], ['÷ 0,8', '÷ 0,8 = × 1,25, soit +25 %']] },
@@ -38,7 +42,7 @@ const PB = problemSet(T);
 
 export default {
   id: 'pourcentages', short: '%', label: 'Pourcentages', tag: 'Calcul · Conditions minimales', title: 'Pourcentages et intérêts',
-  intro: 'Coefficients multiplicateurs, évolutions successives, retour au prix de départ, intérêts simples et composés.',
+  intro: 'Coefficients multiplicateurs, évolutions successives, retour au prix de départ, bases 100 et indices, intérêts simples et composés.',
   lesson: [
     { h: '1 · Les généralités', p: 'Un pourcentage s’écrit de trois façons : 25 % = 25/100 = 0,25. Prendre p % d’un nombre, c’est le multiplier par p/100 : 30 % de 80 = 0,3 × 80 = 24.',
       tip: 'Pense en fractions quand c’est possible : 25 % = 1/4, 20 % = 1/5, 12,5 % = 1/8, 33,3 % ≈ 1/3 (voir le chapitre Fractions).' },
@@ -60,8 +64,15 @@ export default {
     { h: '3 · Les intérêts composés', p: 'Les intérêts de chaque année s’ajoutent au capital et rapportent à leur tour : <b>des intérêts sur les intérêts</b>.',
       rules: [['Capital final', 'C × (1 + t)ⁿ', '1 000 € à 10 % pendant 2 ans : 1 000 × 1,21 = 1 210 €'], ['Capital de départ', 'capital final ÷ (1 + t)ⁿ', '1 331 € après 3 ans à 10 % → 1 000 €'], ['Écart avec les simples', 'sur 2 ans : C × t²', '1 000 € à 10 % : 1 210 − 1 200 = 10 €']],
       tip: 'Si l’énoncé ne précise pas « simples » ou « composés », considère des intérêts composés. Pour estimer le temps de doublement en composés, la règle de 72 donne une bonne approximation : 72 ÷ taux (à 8 %, environ 9 ans).' },
+    { h: '4 · Les bases 100', p: 'Quand l’énoncé ne donne que des pourcentages ou des fractions, <b>pars de 100</b> (ou de 1 000 si les fractions sont fines) : tu manipules des nombres concrets au lieu de coefficients abstraits.',
+      rules: [['Partage', 'B reçoit 40 %, A a 2 fois plus que C', 'sur 100 € : il reste 60 €, donc A = 40 et C = 20 → 20 %'], ['Évolutions', 'baisse d’un quart, puis d’un tiers, puis triple', '100 → 75 → 50 → 150 : +50 %'], ['HT et TTC', 'la taxe passe de 10 % à 21 %', 'sur 100 € HT : 110 → 121 TTC, soit +10 % (et pas +11 %)'], ['Tableaux', '60 % de filles, 1/4 des filles et 1/2 des garçons font du sport', '100 élèves : 15 + 20 = 35 %']],
+      tip: 'Avec des tiers, des sixièmes ou des septièmes, choisis une base qui se divise bien : 60, 120, 600 ou 1 200.' },
+    { h: 'Les indices base 100', p: 'Un indice compare une valeur à une année de référence, fixée à 100. Indice = valeur ÷ valeur de référence × 100. Un indice de 135 signifie +35 % <b>par rapport à l’année de référence</b>.',
+      rules: [['Depuis la référence', 'indice − 100 = évolution en %', 'base 100 en 2020, indice 135 en 2024 : +35 %'], ['Entre deux années', '(indice 2 − indice 1) ÷ indice 1', 'de 120 à 150 : 30 ÷ 120 = +25 %, et non +30 %']],
+      trap: 'Passer de 120 à 150, c’est +30 points mais +25 %. On ne soustrait directement les indices que si l’on part de 100.',
+      check: { q: 'Base 100 en 2018 : un loyer de 800 €. Indice 112,5 en 2025. Loyer en 2025 ?', a: '800 × 1,125 = 900 €.' } },
   ],
-  w: { coef: 1, taux: 2, final: 1, depart: 2, succ: 2, recip: 1, points: 1, simple: 2, compose: 2, diff: 1, duree: 1, pb: 3 },
+  w: { coef: 1, taux: 2, final: 1, depart: 2, succ: 2, recip: 1, points: 1, b100evo: 2, b100part: 1, b100taxe: 1, b100ind: 1, b100val: 1, b100tab: 1, simple: 2, compose: 2, diff: 1, duree: 1, pb: 3 },
   gens: {
     coef: () => { const p = rnd([5, 12, 15, 30, 35, 40, 60, 75, 3, 8]), up = Math.random() < 0.5, ok = cm(up ? p : -p);
       return { q: `${up ? 'Une hausse' : 'Une baisse'} de ${p} % revient à multiplier par…`, t: 'qcm', c: shuf([ok, cm(up ? -p : p), fr(p / 100), up ? fr((1 + p / 1000).toFixed(3)) : `−${fr(p / 100)}`]), v: ok, a: ok, x: `${up ? '1 + ' : '1 − '}${fr(p / 100)} = ${ok}.` }; },
@@ -85,6 +96,24 @@ export default {
       return { q: `${sp(C)} € pendant 2 ans à ${t} % : écart entre intérêts composés et simples ?`, t: 'num', v, tol: 0.01, a: sp(v) + ' €', s: sp(v), d: [C * t / 100, 2 * v], x: `Composés : ${sp(C)} × ${cm(t)}² = ${sp(r2(C * (1 + t / 100) ** 2))} €. Simples : ${sp(C)} × ${fr(1 + 2 * t / 100)} = ${sp(C * (1 + 2 * t / 100))} €. Écart = C × t² = ${sp(v)} € (les intérêts de la 1ʳᵉ année ont rapporté à leur tour).` }; },
     duree: () => { const t = rnd([2, 4, 5, 10, 20, 25]), dbl = Math.random() < 0.4, C = 100 * ri(10, 80), n = dbl ? 100 / t : ri(2, 9), I = C * t * n / 100;
       return { q: dbl ? `En intérêts simples à ${t} % par an, en combien d’années un capital double-t-il ?` : `${sp(C)} € à ${t} % en intérêts simples rapportent ${sp(I)} €. Durée en années ?`, t: 'num', v: n, a: `${g(n)} ans`, s: g(n), d: [n + 1, n * 2, Math.round(72 / t)], x: dbl ? `Doubler, c’est gagner 100 % : 100 ÷ ${t} = ${g(n)} ans.` : `Chaque année rapporte ${sp(C)} × ${fr(t / 100)} = ${sp(C * t / 100)} € : ${sp(I)} ÷ ${sp(C * t / 100)} = ${n} ans.` }; },
+    b100evo: () => {
+      let chain, n, d; do { chain = Array.from({ length: ri(2, 3) }, () => rnd(OPS)); n = chain.reduce((a, o) => a * o[1], 1); d = chain.reduce((a, o) => a * o[2], 1); } while (Number.isInteger(n * 100 / d) === false || n === d);
+      const v = Math.round((n / d - 1) * 10000) / 100; let x = 100; const steps = [100];
+      for (const o of chain) { x = x * o[1] / o[2]; steps.push(fr(r2(x))); }
+      return { q: `Une quantité ${chain.map(o => o[0]).join(', puis ')}. Évolution globale en % ?`, t: 'num', pct: true, neg: true, v, tol: 0.01, a: P(v), s: P(v), d: [P(-v), P(v / 2)], x: `Base 100 : ${steps.join(' → ')}, soit ${P(v)}.` };
+    },
+    b100part: () => { let p, k, c; do { p = rnd([10, 20, 25, 30, 40, 50, 60, 70]); k = ri(1, 4); c = (100 - p) / (k + 1); } while (!Number.isInteger(c));
+      return { q: `A, B et C se partagent une somme. B reçoit ${p} %, et A reçoit ${k === 1 ? 'autant que' : `${k} fois plus que`} C. Quelle part (en %) reçoit C ?`, t: 'num', pct: true, v: c, a: c + ' %', s: c + ' %', d: [String((100 - p) / k), String(100 - p - c)], x: `Base 100 : B a ${p}, il reste ${100 - p} pour A et C. A + C = ${k + 1} parts de C, donc C = ${100 - p} ÷ ${k + 1} = ${c} %.` }; },
+    b100taxe: () => { const [a, b] = rnd(TAXES), v = r2((b - a) / (100 + a) * 100);
+      return { q: `La taxe sur un produit passe de ${a} % à ${b} %. De combien (en %) augmente le prix TTC ?`, t: 'num', pct: true, v, tol: 0.01, a: P(v), s: P(v), d: [P(b - a)], x: `Base 100 € HT : ${100 + a} € TTC avant, ${100 + b} € après. (${100 + b} − ${100 + a}) ÷ ${100 + a} = ${P(v)}. Ce n’est pas ${b - a} % : ce sont des points de taxe.` }; },
+    b100ind: () => { const I1 = rnd([80, 120, 125, 150, 160, 200, 250]), p = rnd([-20, -10, 10, 20, 25, 50]), I2 = r2(I1 * (1 + p / 100));
+      return { q: `Un indice (base 100 en 2015) passe de ${fr(I1)} à ${fr(I2)}. Évolution en % ?`, t: 'num', pct: true, neg: true, v: p, a: P(p), s: P(p), d: [P(r2(I2 - I1))], x: `(${fr(I2)} − ${fr(I1)}) ÷ ${fr(I1)} = ${P(p)}. La différence ${fr(r2(I2 - I1))} se compte en points, pas en %.` }; },
+    b100val: () => { const V = 20 * ri(2, 40), I = rnd([85, 90, 105, 110, 112.5, 115, 120, 125, 135, 150]), v = r2(V * I / 100);
+      return { q: `Base 100 en 2020 : un prix de ${V} €. Indice ${fr(I)} en 2025. Prix en 2025 ?`, t: 'num', v, tol: 0.01, a: money(v) + ' €', s: money(v), d: [money(V + I), money(r2(V * (I - 100) / 100))], x: `${V} × ${fr(I / 100)} = ${money(v)} €.` }; },
+    b100tab: () => { let f, a, b, A, B; do { f = rnd([20, 30, 40, 50, 60, 70, 80]); a = rnd(SHARE); b = rnd(SHARE); A = f * a[0] / a[1]; B = (100 - f) * b[0] / b[1]; } while (!Number.isInteger(A) || !Number.isInteger(B) || !(A + B));
+      const share = Math.random() < 0.35, tot = A + B, v = share ? r2(A / tot * 100) : tot, ex = !share || Number.isInteger(A * 100 / tot);
+      return { q: `Dans une école, ${f} % des élèves sont des filles. ${a[0]}/${a[1]} des filles et ${b[0]}/${b[1]} des garçons font du sport. ${share ? 'Parmi les sportifs, quel % de filles ?' : 'Quel % des élèves fait du sport ?'}`, t: 'num', pct: true, v, tol: ex ? 0.01 : 0.6, a: (ex ? '' : '≈ ') + fr(v) + ' %', s: (ex ? '' : '≈ ') + fr(v), d: [String(r2((a[0] / a[1] + b[0] / b[1]) / 2 * 100)), String(A)],
+        x: `Base 100 élèves : ${f} filles dont ${A} sportives, ${100 - f} garçons dont ${B} sportifs. ${share ? `${A} filles sur ${tot} sportifs : ${A} ÷ ${tot} ${ex ? '=' : '≈'} ${fr(v)} %.` : `${A} + ${B} = ${tot} sportifs sur 100 : ${tot} %.`}` }; },
     pb: PB.pb,
   },
   mise: PB.mise,
