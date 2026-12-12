@@ -20,8 +20,8 @@ const GAMES = {
   mise: { name: 'Mise en équation', sub: '8 problèmes écrits à traduire en équation, sans calculer', xp: 10 },
 };
 const starRow = n => `<span class="stars" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${ICON.star}</i>`).join('')}</span>`;
-// Typographie française : espace insécable avant % € ? ! : ; » et après «, pour qu'aucun signe ne se retrouve seul en début de ligne.
-const nb = t => String(t ?? '').replace(/ ([%€?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+// Typographie française : espace insécable avant % € ? ! : ; », après «, et entre un nombre et son unité (60 km/h, 30 min), pour qu'aucun signe ne se retrouve seul en début de ligne.
+const nb = t => String(t ?? '').replace(/ ([%€?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (km\/h|m\/s|km|cm|min|h|ans|g)(?![\wà-ÿ])/g, '$1\u00a0$2');
 const qsize = q => { const n = q.replace(/<[^>]+>/g, '').length; return n > 48 ? ' xs' : n > 9 ? ' sm' : ''; };
 const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function toast(html) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html; $('#toasts').append(t); setTimeout(() => t.remove(), 4200); }

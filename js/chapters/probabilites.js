@@ -43,7 +43,7 @@ const PROPS = [
 
 export default {
   id: 'probabilites', short: 'P', label: 'Probabilités', tag: 'Calcul', title: 'Les probabilités',
-  intro: 'Compter les cas favorables, les urnes et loteries, pile ou face, garçons ou filles, et le jeu de cartes.',
+  intro: 'Compter les cas favorables, les urnes et loteries, pile ou face, garçons ou filles, le jeu de cartes et les dés (pipés ou non).',
   noPairs: true,
   lesson: [
     { h: '1 · Les généralités', p: 'Quand tous les résultats ont la même chance : <b>P = nombre de cas favorables ÷ nombre de cas possibles</b>. Une probabilité est toujours entre 0 (impossible) et 1 (certain).',
@@ -51,6 +51,9 @@ export default {
       tip: 'Dès que tu lis « au moins un », passe par le contraire : c’est presque toujours plus court.' },
     { h: 'Les dés', p: 'Un dé : 6 cas. Deux dés : 6 × 6 = 36 cas, en distinguant le premier et le second dé.', rules: [['Somme 7', '(1,6) (2,5) (3,4) (4,3) (5,2) (6,1)', '6/36 = 1/6, la somme la plus probable'], ['Somme 2 ou 12', 'un seul cas', '1/36']],
       trap: 'Les 11 sommes possibles (de 2 à 12) n’ont PAS la même probabilité : il faut compter les couples.' },
+    { h: '5 · Les dés pipés', p: 'Si certaines faces sortent plus souvent, donne un <b>poids</b> à chaque face, additionne les poids, puis divise : P(face) = poids de la face ÷ total des poids.',
+      rules: [['Pairs 2 fois plus probables', 'poids 1, 2, 1, 2, 1, 2 : total 9', 'P(6) = 2/9 ; P(pair) = 6/9 = 2/3'], ['Proba proportionnelle au numéro', 'poids 1 à 6 : total 21', 'P(5) = 5/21 ; P(pair) = 12/21 = 4/7']],
+      check: { q: 'Le 6 sort 3 fois plus souvent que chacune des autres faces. P(6) ?', a: 'Poids 1, 1, 1, 1, 1, 3 : total 8. P(6) = 3/8.' } },
     { h: '2 · Les cas généraux : boules et loterie', rules: [['Compter les numéros', 'de a à b, il y a b − a + 1 nombres', 'de 0 à 104 : 105 boules'], ['Avec remise', 'le 2ᵉ tirage se fait dans l’urne complète', '5 rouges sur 8 : 5/8 × 5/8'], ['Sans remise', 'au 2ᵉ tirage, une boule de moins (et une rouge de moins)', '5/8 × 4/7 = 20/56 = 5/14']],
       trap: '0 est un multiple de tous les nombres. Et « une rouge et une bleue » sans ordre : il y a 2 ordres (RB ou BR), on double.',
       check: { q: 'Boules de 1 à 40 : probabilité de tirer un multiple de 6 ?', a: '6, 12, 18, 24, 30, 36 : 6 cas sur 40, soit 3/20.' } },
@@ -63,7 +66,7 @@ export default {
       trap: 'Vérifie toujours la taille du jeu dans l’énoncé : un roi, c’est 1/13 avec 52 cartes mais 1/8 avec 32.',
       check: { q: 'Deux cartes tirées sans remise dans un jeu de 52 : probabilité d’avoir deux as ?', a: '4/52 × 3/51 = 12/2 652 = 1/221.' } },
   ],
-  w: { loto: 2, urne1: 1, urne2: 2, bin: 3, biais: 1, carte: 2, carte2: 2, des: 2, cases: 1 },
+  w: { loto: 2, urne1: 1, urne2: 2, bin: 3, biais: 1, carte: 2, carte2: 2, des: 2, pipe: 2, cases: 1 },
   gens: {
     loto: () => {
       let a, b, lab, k, f, fav; do { a = rnd([0, 1]); b = rnd([20, 30, 40, 50, 60, 100]); const P = rnd(PROPS); lab = P[0]; k = P[2](); f = P[1](k); fav = range(a, b).filter(f); } while (fav.length < 2);
@@ -99,6 +102,12 @@ export default {
         x: rem ? `${m}/${n} × ${m}/${n} = ${ok}.` : `${m}/${n} × ${m - 1}/${n - 1} = ${m * (m - 1)}/${g(n * (n - 1))} = ${ok}.` }; },
     des: () => { const s = ri(2, 12), pairs = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b === s) pairs.push(`(${a},${b})`); const ok = fs(pairs.length, 36);
       return { q: `On lance 2 dés. Probabilité que la somme fasse ${s} ?`, t: 'qcm', c: opts(ok, [fs(1, 11), fs(pairs.length, 12), fs(Math.ceil(pairs.length / 2), 36)]), v: ok, a: ok, x: `${pairs.join(' ')} : ${pairs.length} cas sur 36, soit ${ok}. Les sommes ne sont pas équiprobables (1/11 est un piège).` }; },
+    pipe: () => {
+      const kind = rnd(['pair', 'num', 'six']), W = kind === 'pair' ? [1, 2, 1, 2, 1, 2] : kind === 'num' ? [1, 2, 3, 4, 5, 6] : [1, 1, 1, 1, 1, rnd([2, 3, 4, 5])], tot = W.reduce((a, b) => a + b, 0);
+      const desc = kind === 'pair' ? 'les faces paires sortent 2 fois plus souvent que les impaires' : kind === 'num' ? 'la probabilité de chaque face est proportionnelle à son numéro' : `le 6 sort ${W[5]} fois plus souvent que chacune des autres faces`;
+      const ev = rnd([['un 6', [6]], ['un nombre pair', [2, 4, 6]], ['un 1', [1]], ['un nombre supérieur ou égal à 5', [5, 6]]]), fav = ev[1].reduce((a, f) => a + W[f - 1], 0), ok = fs(fav, tot);
+      return { q: `Un dé est truqué : ${desc}. Probabilité d’obtenir ${ev[0]} ?`, t: 'qcm', c: opts(ok, [fs(ev[1].length, 6), fs(fav, 6), fs(fav, tot + 1)]), v: ok, a: ok, x: `Poids des faces 1 à 6 : ${W.join(', ')}, total ${tot}. ${ev[1].length > 1 ? `Faces ${ev[1].join(', ')} : ${ev[1].map(f => W[f - 1]).join(' + ')} = ${fav}` : `Face ${ev[1][0]} : poids ${fav}`}. P = ${fav}/${tot}${ok !== `${fav}/${tot}` ? ' = ' + ok : ''}.` };
+    },
     cases: () => { const t = rnd(['range', 'coins', 'dice']);
       if (t === 'range') { const a = rnd([0, 1, 5, 10, 20]), b = a + ri(15, 120); return { q: `Combien de boules numérotées de ${a} à ${b} ?`, t: 'num', v: b - a + 1, a: String(b - a + 1), d: [b - a, b - a + 2], x: `${b} − ${a} + 1 = ${b - a + 1}. Le « + 1 » compte la première boule.` }; }
       if (t === 'coins') { const n = ri(3, 7); return { q: `Combien de résultats possibles pour ${n} lancers de pièce ?`, t: 'num', v: 2 ** n, a: String(2 ** n), d: [2 * n, n * n], x: `2 issues à chaque lancer : 2${['', '', '²', '³', '⁴', '⁵', '⁶', '⁷'][n]} = ${2 ** n}.` }; }
