@@ -30,7 +30,7 @@ const T = [
 const P = problemSet(T);
 
 export default {
-  id: 'equations', short: '12', label: 'Chapitre 12', tag: 'Calcul · Conditions minimales', title: 'Les équations du 1er degré',
+  id: 'equations', tag: 'Calcul · Conditions minimales', title: 'Les équations du 1er degré',
   intro: 'Isoler x en quelques gestes, et surtout traduire un énoncé écrit en équation sans se tromper.',
   essentiel: [["Principe", "même opération des deux côtés ; isole x, puis vérifie en remplaçant"], ["Traduire", "nomme x, exprime le reste avec x, trouve la phrase de l’égalité"], ["Dictionnaire", "« de plus que » +, « le triple » 3x, « la moitié » x/2, « consécutifs » x, x + 1"]],
   pieges: ["« On retire 3 puis on double » = 2(x − 3), pas 2x − 3.", "Relis la question : on demande parfois autre chose que x."],

@@ -28,7 +28,7 @@ const T = [
 const P = problemSet(T);
 
 export default {
-  id: 'contenance', short: 'C', label: 'Contenance', tag: 'Calcul · Conditions minimales', title: 'Contenance, concentration, débit',
+  id: 'contenance', tag: 'Calcul · Conditions minimales', title: 'Contenance, concentration, débit',
   intro: 'Convertir les volumes sans se tromper de zéros, calculer une concentration après mélange ou évaporation, et gérer un remplissage avec fuite.',
   essentiel: [['Litres', '1 L = 10 dL = 100 cL = 1 000 mL'], ['Volumes', '1 dm³ = 1 L ; 1 cm³ = 1 mL ; 1 m³ = 1 000 L'], ['Concentration', 'quantité de produit ÷ volume total'], ['Évaporation ou eau ajoutée', 'la quantité de produit ne change pas, seul le total change'], ['Mélange', 'additionne les quantités de produit, puis divise par le volume total'], ['Débit', 'volume = débit × temps ; débit net = entrée − sortie']],
   pieges: ['Entre m³, dm³ et cm³, chaque cran vaut × 1 000, pas × 10.', 'Mélanger du 20 % et du 60 % ne donne 40 % que si les volumes sont égaux.', 'Réservoirs en cascade : ce qui sort en bas, c’est le débit du dernier trou.'],

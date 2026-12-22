@@ -4,7 +4,7 @@ const AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const anchor = i => { const e = Math.min(25, Math.max(5, Math.round(i / 5) * 5)), d = i - e; return `EJOTY : ${AB[e - 1]} = ${e}` + (d ? `, donc ${AB[i - 1]} = ${AB[e - 1]} ${d > 0 ? '+' : '−'} ${Math.abs(d)} = ${i}.` : '.'); };
 
 export default {
-  id: 'alphabet', short: 'L', label: 'Bonus Logique', tag: 'Logique', title: 'Rangs alphabétiques',
+  id: 'alphabet', short: 'L', label: 'Bonus Logique', bonus: true, tag: 'Logique', title: 'Rangs alphabétiques',
   intro: 'Le rang de chaque lettre, instantanément : indispensable pour les séries de lettres en Logique.',
   essentiel: [["EJOTY", "E 5, J 10, O 15, T 20, Y 25 : pars du repère le plus proche"], ["Circulaire", "après Z vient A : X + 4 = B"], ["Symétrique", "rang n ↔ 27 − n (A–Z, M–N)"]],
   pieges: ["Compte sans les doigts : chaque seconde compte en Logique.", "Une série peut jouer sur le rang ou sur la lettre symétrique."],

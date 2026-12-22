@@ -26,7 +26,7 @@ const T = [
 const P = problemSet(T);
 
 export default {
-  id: 'inequations', short: '14', label: 'Chapitre 14', tag: 'Calcul · Conditions minimales', title: 'Les inéquations',
+  id: 'inequations', tag: 'Calcul · Conditions minimales', title: 'Les inéquations',
   intro: 'Résoudre comme une équation, sans oublier d’inverser le sens au bon moment, et traduire « au moins », « au plus », « à partir de ».',
   essentiel: [["Règle", "× ou ÷ par un négatif inverse le sens"], ["Strict / large", "x > 5 : plus petit entier 6 ; x ≥ 5 : 5"], ["Traduire", "au moins ≥ ; au plus ≤ ; « à partir de combien » = plus petit entier qui marche"]],
   pieges: ["Vérifie avec une valeur test pour ne pas oublier l’inversion.", "Coût avec abonnement : l’abonnement ne se paie qu’une fois."],

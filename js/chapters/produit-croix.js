@@ -3,7 +3,7 @@ import { rnd, ri, g, fr, gcd } from '../lib.js';
 const OBJ = ['cahiers', 'places de concert', 'litres d’huile moteur', 'billets de train', 'maillots'];
 
 export default {
-  id: 'produit-croix', short: '11', label: 'Chapitre 11', tag: 'Calcul · Conditions minimales', title: 'Les produits en croix',
+  id: 'produit-croix', tag: 'Calcul · Conditions minimales', title: 'Les produits en croix',
   intro: 'Résoudre une proportionnalité en deux lignes, et repérer le piège de la proportionnalité inverse.',
   essentiel: [["Méthode", "a → b, c → ? : ? = b × c ÷ a"], ["Astuce", "simplifie avant de multiplier, et retire les zéros en trop (milliers, millions)"], ["Pourcentage", "18 sur 24 : 18 × 100 ÷ 24 = 75 %"]],
   pieges: ["Proportionnalité inverse (ouvriers/jours, vitesse/temps) : c’est le produit qui reste constant, pas un produit en croix.", "Garde la même unité dans chaque colonne du tableau."],

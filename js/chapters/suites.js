@@ -25,7 +25,7 @@ const T = [
 const P = problemSet(T);
 
 export default {
-  id: 'suites', short: 'S', label: 'Suites', tag: 'Calcul · Logique', title: 'Suites arithmétiques et géométriques',
+  id: 'suites', tag: 'Calcul · Logique', title: 'Suites arithmétiques et géométriques',
   intro: 'Trouver n’importe quel terme, compter les éléments sans erreur d’une unité, et additionner une suite en une ligne.',
   essentiel: [['Arithmétique', 'on ajoute r : k-ième terme = 1er + (k − 1) × r'], ['Somme arithmétique', 'nombre de termes × (1er + dernier) ÷ 2'], ['1 + 2 + … + N', 'N × (N + 1) ÷ 2 : jusqu’à 100 → 5 050'], ['Compter de A à B inclus', 'B − A + 1 (de la page 40 à 80 : 41 pages)'], ['Géométrique', 'on multiplie par q : k-ième terme = 1er × q^(k − 1)'], ['Somme géométrique', '1er × (q^n − 1) ÷ (q − 1) ; si q = 2 : 2 × dernier − 1er']],
   pieges: ['Le 10e terme n’ajoute que 9 fois la raison.', 'De A à B inclus : B − A + 1, pas B − A.', 'Suite de nombres consécutifs : la somme vaut le nombre de termes × le terme du milieu.'],

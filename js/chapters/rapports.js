@@ -21,7 +21,7 @@ const T = [
 const P = problemSet(T);
 
 export default {
-  id: 'rapports', short: 'R', label: 'Rapports', tag: 'Calcul · Conditions minimales', title: 'Moyennes, barycentres, proportionnalités multiples',
+  id: 'rapports', tag: 'Calcul · Conditions minimales', title: 'Moyennes, barycentres, proportionnalités multiples',
   intro: 'Raisonner en totaux pour les moyennes, trouver la part de deux groupes à partir de leurs moyennes, et enchaîner plusieurs proportionnalités à la fois.',
   essentiel: [['Moyenne', 'somme ÷ effectif, donc somme = moyenne × effectif'], ['Moyenne pondérée', 'Σ(valeur × coefficient) ÷ Σ coefficients'], ['Barycentre', 'part du groupe A = (M − m_B) ÷ (m_A − m_B)'], ['Repère', 'le groupe le plus proche de la moyenne générale est le plus nombreux'], ['Proportionnalité multiple', 'résultat = départ × (rapport du facteur 1) × (rapport du facteur 2)…']],
   pieges: ['La moyenne de deux moyennes n’est la moyenne générale que si les groupes ont le même effectif.', 'Facteur inverse (ouvriers ↔ jours pour un même travail) : le rapport s’inverse.'],

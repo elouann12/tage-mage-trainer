@@ -26,7 +26,7 @@ const T = [
 const P = problemSet(T);
 
 export default {
-  id: 'systemes', short: '13', label: 'Chapitre 13', tag: 'Calcul · Conditions minimales', title: 'Équations à deux inconnues',
+  id: 'systemes', tag: 'Calcul · Conditions minimales', title: 'Équations à deux inconnues',
   intro: 'Poser un système à partir d’un énoncé, le résoudre par substitution ou combinaison, et repérer les raccourcis.',
   essentiel: [["Substitution", "isole une inconnue, remplace dans l’autre"], ["Combinaison", "même coefficient, puis soustrais les équations"], ["Raccourci", "on demande x + y : additionne les équations"], ["Poules et lapins", "suppose tout du même type, puis corrige l’écart"]],
   pieges: ["Il faut 2 informations indépendantes pour 2 inconnues (Conditions minimales).", "Chaque quantité × SA valeur : 10x + 6y, jamais 16(x + y)."],

@@ -43,7 +43,7 @@ const PROPS = [
 ];
 
 export default {
-  id: 'probabilites', short: 'P', label: 'Probabilités', tag: 'Calcul', title: 'Les probabilités',
+  id: 'probabilites', tag: 'Calcul', title: 'Les probabilités',
   intro: 'Compter les cas favorables, urnes et loteries, pile ou face, cartes, dés, « tous différents » et probabilités conditionnelles (« sachant que »).',
   essentiel: [["Base", "favorables ÷ possibles ; contraire = 1 − P"], ["ET / OU", "ET indépendants : × ; OU : P(A) + P(B) − P(A et B)"], ["Au moins un", "1 − P(aucun) ; au moins deux identiques = 1 − P(tous différents)"], ["Sans remise", "2ᵉ tirage : une boule de moins ; « une rouge et une bleue » : × 2 (deux ordres)"], ["Pièces, enfants", "2ⁿ cas ; triangle 1-3-3-1, 1-4-6-4-1 ; pièce truquée : arbre"], ["Cartes, dés", "52 cartes = 4 × 13, 32 = 4 × 8 ; 2 dés = 36 cas"], ["Sachant que", "ne garde que le groupe de la condition : P(A et B) ÷ P(B), en base 100"]],
   pieges: ["Le dénominateur d’une conditionnelle est le groupe « sachant que », pas l’effectif total.", "De 0 à 104 il y a 105 numéros, et 0 est multiple de tout."],

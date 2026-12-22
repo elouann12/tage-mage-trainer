@@ -1,6 +1,8 @@
 // Ordre d'affichage du parcours (programme AST Prep).
 // Pour ajouter un chapitre : crée un fichier dans ce dossier sur le modèle des autres,
 // importe-le ici et place-le dans la liste à la bonne position.
+// Les numéros (1, 2, 3…) sont attribués automatiquement d'après cette position ;
+// un chapitre marqué bonus: true garde son propre repère (short, label) et n'est pas compté.
 import divisibilite from './divisibilite.js';
 import relatifs from './relatifs.js';
 import calculMental from './calcul-mental.js';
@@ -24,4 +26,8 @@ import inequations from './inequations.js';
 import secondDegre from './second-degre.js';
 import alphabet from './alphabet.js';
 
-export const CHAPTERS = [divisibilite, relatifs, calculMental, premiers, carresCubes, racines, puissances, fractions, produitCroix, pourcentages, probabilites, vitesse, contenance, suites, productivite, rapports, geometrie, equations, systemes, inequations, secondDegre, alphabet];
+const LIST = [divisibilite, relatifs, calculMental, premiers, carresCubes, racines, puissances, fractions, produitCroix, pourcentages, probabilites, vitesse, contenance, suites, productivite, rapports, geometrie, equations, systemes, inequations, secondDegre, alphabet];
+
+let n = 0;
+for (const c of LIST) if (!c.bonus) { n++; c.short = String(n); c.label = `Chapitre ${n}`; }
+export const CHAPTERS = LIST;

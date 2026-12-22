@@ -34,7 +34,7 @@ function why(N, d) {
 }
 
 export default {
-  id: 'divisibilite', short: '4', label: 'Chapitre 4', tag: 'Calcul', title: 'Critères de divisibilité',
+  id: 'divisibilite', tag: 'Calcul', title: 'Critères de divisibilité',
   intro: 'Savoir en un coup d’œil si un nombre se divise par 2, 3, 4… jusqu’à 25, sans poser la division.',
   essentiel: [["Par 2, 5, 10", "dernier chiffre : pair / 0 ou 5 / 0"], ["Par 4, 8, 25", "2 derniers chiffres (4, 25) ou 3 derniers (8) : 7 316 → 16 = 4 × 4"], ["Par 3, 9", "somme des chiffres : 4 572 → 18, divisible par 3 et par 9"], ["Par 6, 12, 15", "2 ET 3 ; 3 ET 4 ; 3 ET 5"], ["Par 7", "dizaines − 2 × unités : 413 → 41 − 6 = 35"], ["Par 11", "somme alternée des chiffres = 0 ou multiple de 11 : 1 353 → 0"]],
   pieges: ["Divisible par 9 ⇒ par 3, mais pas l’inverse (12).", "Divisible par 2 et par 6 ne veut pas dire par 12 (18)."],

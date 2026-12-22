@@ -9,7 +9,7 @@ const SIMPLE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [3, 8], 
 function opts(ok, wr) { const s = new Set([ok]); for (const w of wr) if (s.size < 4) s.add(w); while (s.size < 4) { const [a, b] = rnd(SIMPLE); s.add(fs(a, b)); } return shuf([...s]); }
 
 export default {
-  id: 'fractions', short: '10', label: 'Chapitre 10', tag: 'Calcul', title: 'Les fractions',
+  id: 'fractions', tag: 'Calcul', title: 'Les fractions',
   intro: 'Opérations, simplification et équivalences fraction / décimal / pourcentage à connaître par cœur.',
   essentiel: [["+ et −", "même dénominateur d’abord : 1/3 + 1/4 = 4/12 + 3/12 = 7/12"], ["× et ÷", "haut × haut, bas × bas ; diviser = multiplier par l’inverse"], ["Simplifier", "divise haut et bas par le même nombre : 35/49 = 5/7"], ["Équivalences", "1/8 = 0,125 = 12,5 % ; 1/3 ≈ 33,3 % ; 3/4 = 75 % ; 1/5 = 20 %"], ["Comparer", "produit en croix : 5/8 vs 3/5 → 25 > 24"]],
   pieges: ["1/3 + 1/4 ≠ 2/7 : on n’additionne jamais les dénominateurs.", "Simplifie en croix avant de multiplier, ça évite les gros nombres."],

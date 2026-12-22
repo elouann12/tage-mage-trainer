@@ -31,7 +31,7 @@ const T = [
 const P = problemSet(T);
 
 export default {
-  id: 'productivite', short: 'Pr', label: 'Productivité', tag: 'Calcul · Conditions minimales', title: 'Productivité : temps de travail et jour-homme',
+  id: 'productivite', tag: 'Calcul · Conditions minimales', title: 'Productivité : temps de travail et jour-homme',
   intro: 'Plusieurs personnes ou machines travaillent ensemble : on additionne des rythmes, jamais des durées. Et le travail total, en jours-homme, reste fixe.',
   essentiel: [['Travailler ensemble', '1/T = 1/T₁ + 1/T₂ + …'], ['À deux', 'T = T₁ × T₂ ÷ (T₁ + T₂) : 3 h et 6 h → 2 h'], ['L’un remplit, l’autre vide', '1/T = 1/T_remplir − 1/T_vider'], ['Jour-homme', 'travail = personnes × durée, constant : 6 ouvriers × 10 jours = 60 jours-homme'], ['Renfort en cours de route', 'calcule le travail restant, puis divise par la nouvelle équipe']],
   pieges: ['Ensemble, on va toujours plus vite que le plus rapide seul : le résultat doit être plus petit que le plus petit des temps.', 'Plus d’ouvriers, moins de jours : ce n’est pas un produit en croix direct.'],

@@ -23,7 +23,7 @@ const T = [
 const P = problemSet(T);
 
 export default {
-  id: 'geometrie', short: 'G', label: 'Géométrie', tag: 'Calcul · Conditions minimales', title: 'Géométrie : les quadrilatères',
+  id: 'geometrie', tag: 'Calcul · Conditions minimales', title: 'Géométrie : les quadrilatères',
   intro: 'Les aires et périmètres des quadrilatères, la diagonale du carré, le pavé et le cube, et l’effet d’un agrandissement.',
   essentiel: [['Rectangle', 'P = 2(L + l) ; A = L × l'], ['Carré', 'P = 4c ; A = c² ; diagonale = c√2'], ['Parallélogramme', 'A = base × hauteur (pas × côté oblique)'], ['Losange', 'P = 4c ; A = D × d ÷ 2'], ['Trapèze', 'A = (B + b) × h ÷ 2'], ['Pavé droit', 'V = L × l × h ; surface = 2(Ll + Lh + lh)'], ['Cube', 'V = c³ ; surface = 6c²'], ['Agrandissement × k', 'longueurs × k, aires × k², volumes × k³']],
   pieges: ['Losange et trapèze : n’oublie pas le ÷ 2.', 'Carré inscrit dans un cercle : sa diagonale est le diamètre. Cercle inscrit dans un carré : son diamètre est le côté.', 'Côtés + 10 % → aire + 21 % (1,1² = 1,21), pas + 20 %.'],

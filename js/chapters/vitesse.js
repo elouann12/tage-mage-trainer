@@ -34,7 +34,7 @@ const T = [
 const P = problemSet(T);
 
 export default {
-  id: 'vitesse', short: 'V', label: 'Vitesse', tag: 'Calcul · Conditions minimales', title: 'Vitesse, distance, temps',
+  id: 'vitesse', tag: 'Calcul · Conditions minimales', title: 'Vitesse, distance, temps',
   intro: 'La relation D = V × T, les conversions d’unités, la vitesse moyenne, et les deux grands classiques : croisement et rattrapage.',
   essentiel: [["Relation", "D = V × T"], ["Conversions", "km/h ÷ 3,6 = m/s ; minutes ÷ 60 = heures (20 min = 1/3 h) ; 60 km/h = 1 km/min"], ["Vitesse moyenne", "distance totale ÷ temps total : aller 60, retour 40 → 48 km/h"], ["Croisement", "sens opposés : distance ÷ (v₁ + v₂)"], ["Rattrapage", "même sens : avance ÷ (v₂ − v₁)"]],
   pieges: ["La vitesse moyenne n’est pas la moyenne des vitesses.", "1 h 30 = 1,5 h, pas 1,3 h."],
