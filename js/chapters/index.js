@@ -13,10 +13,15 @@ import produitCroix from './produit-croix.js';
 import pourcentages from './pourcentages.js';
 import probabilites from './probabilites.js';
 import vitesse from './vitesse.js';
+import contenance from './contenance.js';
+import suites from './suites.js';
+import productivite from './productivite.js';
+import rapports from './rapports.js';
+import geometrie from './geometrie.js';
 import equations from './equations.js';
 import systemes from './systemes.js';
 import inequations from './inequations.js';
 import secondDegre from './second-degre.js';
 import alphabet from './alphabet.js';
 
-export const CHAPTERS = [divisibilite, relatifs, calculMental, premiers, carresCubes, racines, puissances, fractions, produitCroix, pourcentages, probabilites, vitesse, equations, systemes, inequations, secondDegre, alphabet];
+export const CHAPTERS = [divisibilite, relatifs, calculMental, premiers, carresCubes, racines, puissances, fractions, produitCroix, pourcentages, probabilites, vitesse, contenance, suites, productivite, rapports, geometrie, equations, systemes, inequations, secondDegre, alphabet];
