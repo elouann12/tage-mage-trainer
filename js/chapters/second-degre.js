@@ -26,6 +26,8 @@ const roots = () => { let r1, r2; do { r1 = ri(-9, 9); r2 = ri(-9, 9); } while (
 export default {
   id: 'second-degre', short: '15', label: 'Chapitre 15', tag: 'Calcul', title: 'Équations du second degré',
   intro: 'Le discriminant, les trois cas, et surtout les raccourcis (somme et produit des racines) qui évitent souvent tout calcul.',
+  essentiel: [["Δ", "b² − 4ac : > 0 deux solutions, = 0 une, < 0 aucune"], ["Formules", "(−b ± √Δ) ÷ 2a"], ["Raccourci", "somme des solutions −b/a, produit c/a : x² − 7x + 10 → 2 et 5"], ["Sans Δ", "x² − 5x = 0 → 0 ou 5 ; x² = 49 → ±7"]],
+  pieges: ["(−5)² = 25 : b² est toujours positif.", "x² = 49 a deux solutions, 7 et −7."],
   lesson: [
     { h: 'La forme à reconnaître', p: 'Une équation du second degré s’écrit <b>ax² + bx + c = 0</b>, avec a ≠ 0. Commence toujours par tout ramener d’un côté pour obtenir cette forme, puis repère a, b et c (avec leurs signes).',
       check: { q: 'Dans 2x² = 5x − 3, que valent a, b et c ?', a: '2x² − 5x + 3 = 0 : a = 2, b = −5, c = 3.' } },

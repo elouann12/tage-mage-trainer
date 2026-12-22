@@ -10,6 +10,8 @@ const fval = f => Object.entries(f).reduce((s, [p, e]) => s * p ** e, 1);
 export default {
   id: 'premiers', short: '6', label: 'Chapitre 6', tag: 'Calcul · Logique', title: 'Les nombres premiers',
   intro: 'Reconnaître instantanément les 26 nombres premiers jusqu’à 101, les faux amis, et décomposer un nombre.',
+  essentiel: [["Liste", "2 3 5 7 · 11 13 17 19 · 23 29 · 31 37 · 41 43 47 · 53 59 · 61 67 · 71 73 79 · 83 89 · 97 · 101"], ["Tester N", "essaie les premiers ≤ √N ; jusqu’à 120, 2, 3, 5 et 7 suffisent"], ["Décomposer", "divise par 2, puis 3, 5, 7… : 360 = 2³ × 3² × 5"], ["Définition", "exactement 2 diviseurs : 1 n’est pas premier, 2 est le seul pair"]],
+  pieges: ["Faux amis : 51 = 3 × 17, 57 = 3 × 19, 87 = 3 × 29, 91 = 7 × 13, 119 = 7 × 17.", "En Logique, le premier peut se cacher sur 2 chiffres d’un nombre (23 dans 238)."],
   lesson: [
     { h: 'Définition', p: 'Un nombre premier a <b>exactement deux diviseurs</b> : 1 et lui-même. 1 n’est donc pas premier. 2 est le seul nombre premier pair.' },
     { h: 'Les 26 premiers jusqu’à 101', html: () => `<div class="pg">${range(1, 101).map(n => `<span class="${isP(n) ? 'p' : TRAPS.includes(n) ? 't' : ''}">${n}</span>`).join('')}</div>`,

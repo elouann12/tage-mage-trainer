@@ -43,6 +43,8 @@ const PB = problemSet(T);
 export default {
   id: 'pourcentages', short: '%', label: 'Pourcentages', tag: 'Calcul · Conditions minimales', title: 'Pourcentages et intérêts',
   intro: 'Coefficients multiplicateurs, évolutions successives, retour au prix de départ, bases 100 et indices, intérêts simples et composés.',
+  essentiel: [["Coefficient", "+p % → × (1 + p/100) ; −p % → × (1 − p/100)"], ["Taux d’évolution", "(arrivée − départ) ÷ départ"], ["Évolutions successives", "on multiplie les coefficients : +10 % puis −10 % = −1 %"], ["Retour au départ", "on divise par le coefficient : annuler +25 % = −20 %"], ["Base 100", "que des % ou des fractions → pars de 100 (partages, HT/TTC, tableaux)"], ["Intérêts", "simples C × (1 + n × t) ; composés C × (1 + t)ⁿ (par défaut)"]],
+  pieges: ["De 120 à 150 : +30 points mais +25 %.", "On divise toujours par la valeur de DÉPART."],
   lesson: [
     { h: '1 · Les généralités', p: 'Un pourcentage s’écrit de trois façons : 25 % = 25/100 = 0,25. Prendre p % d’un nombre, c’est le multiplier par p/100 : 30 % de 80 = 0,3 × 80 = 24.',
       tip: 'Pense en fractions quand c’est possible : 25 % = 1/4, 20 % = 1/5, 12,5 % = 1/8, 33,3 % ≈ 1/3 (voir le chapitre Fractions).' },

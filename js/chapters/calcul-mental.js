@@ -18,6 +18,8 @@ const PCT = { // pourcentage : [fabrique un total qui tombe juste, explication]
 export default {
   id: 'calcul-mental', short: 'CM', label: 'Calcul mental', tag: 'Calcul', title: 'Calcul mental',
   intro: 'Les raccourcis qui font gagner des secondes sur chaque question de Calcul : ×5, ×9, ×11, ×25, équidistance, pourcentages.',
+  essentiel: [["× 5 · × 25", "× 10 puis ÷ 2 ; × 100 puis ÷ 4 : 36 × 25 = 900"], ["× 9 · × 11", "× 10 − le nombre ; glisser la somme des chiffres : 43 × 11 = 473"], ["Équidistance", "(a − b)(a + b) = a² − b² : 48 × 52 = 2 500 − 4 = 2 496"], ["Finit par 5", "35² → 3 × 4 = 12, on colle 25 → 1 225"], ["Pourcentages", "décompose en 10 %, 5 %, 1 % ; x % de y = y % de x (4 % de 75 = 3)"], ["Réflexe QCM", "regarde les 5 propositions avant de calculer : ordre de grandeur, dernier chiffre"]],
+  pieges: ["78 × 11 : la somme 15 dépasse 9, on garde 5 et on ajoute 1 devant → 858.", "Simplifie avant de multiplier : (124 × 35) ÷ (62 × 7) = 2 × 5 = 10."],
   lesson: [
     { h: 'Le principe', p: 'Au TAGE MAGE, la calculatrice est interdite et le temps est compté. Chaque astuce ci-dessous transforme un calcul pénible en deux calculs faciles. Le but n’est pas de les connaître : c’est de les <b>utiliser sans y penser</b>.' },
     { h: 'Décomposer', rules: [['Additions', 'ajoute d’abord les dizaines, puis les unités', '57 + 38 = 87 + 8 = 95'], ['× 9', '× 10, puis retire le nombre', '21 × 9 = 210 − 21 = 189'], ['Plusieurs facteurs', 'regroupe d’abord ceux qui font 10 ou 100', '54 × 2 × 5 = 54 × 10 = 540']] },

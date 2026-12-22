@@ -5,6 +5,8 @@ const FLIP = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' };
 export default {
   id: 'relatifs', short: '5', label: 'Chapitre 5', tag: 'Calcul', title: 'Nombres positifs & négatifs',
   intro: 'Les règles de signes pour additionner, multiplier, élever à une puissance et manipuler une inégalité.',
+  essentiel: [["Addition", "même signe : on additionne et on garde le signe ; signes contraires : on soustrait, signe du plus éloigné de 0"], ["Soustraction", "a − (−b) = a + b : 3 − (−8) = 11"], ["× et ÷", "nombre pair de facteurs négatifs → positif, impair → négatif"], ["Puissance", "(−3)² = 9, (−2)³ = −8"], ["Inégalité", "× ou ÷ par un négatif inverse le sens : −2x < 6 ⇔ x > −3"]],
+  pieges: ["−3² = −9 : sans parenthèses, la puissance passe avant le signe.", "Entre deux négatifs, le plus petit est le plus loin de 0 : −15 < −4."],
   lesson: [
     { h: 'La droite des nombres', p: 'Plus un nombre est à gauche, plus il est petit : −12 &lt; −3 &lt; 0 &lt; 2. La <b>valeur absolue</b> d’un nombre, c’est sa distance à 0 : |−7| = 7.',
       trap: 'Entre deux négatifs, le plus petit est celui qui a la plus grande distance à 0 : −15 &lt; −4.' },

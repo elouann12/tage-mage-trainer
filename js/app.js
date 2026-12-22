@@ -31,7 +31,7 @@ function badges() { newBadges(IDS).forEach(n => toast(`<b>Trophée débloqué</b
 /* ---------- Barre du haut ---------- */
 function topbar() {
   const L = level(S.xp), st = streak(), h = location.hash.slice(1) || 'accueil';
-  const nav = [['accueil', 'Parcours'], ['trophees', 'Trophées'], ['reglages', 'Réglages']];
+  const nav = [['accueil', 'Parcours'], ['revision', 'Révision'], ['trophees', 'Trophées'], ['reglages', 'Réglages']];
   $('#tb').innerHTML = `<a class="brand" href="#accueil"><span class="flag" aria-hidden="true"></span><span>Circuit <b>TAGE MAGE</b></span></a>
   <nav aria-label="Navigation">${nav.map(([k, l]) => `<a href="#${k}" ${h === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
   <div class="pills"><span class="pill fl" title="Jours d’affilée">${ICON.flame}${st}</span><span class="pill lv" title="${g(S.xp)} XP">Niv. ${L}</span></div>`;
@@ -47,6 +47,7 @@ function home() {
     <div class="hc stk"><div class="fl">${ICON.flame}<span class="hbig">${st}</span></div><p class="sm">jour${st > 1 ? 's' : ''} d’affilée${st ? '' : ' : lance une session aujourd’hui'}</p><div class="week">${last7().map(d => `<span class="${S.days.includes(d.k) ? 'on' : ''} ${d.k === today() ? 'td' : ''}" title="${d.l}">${d.l.slice(0, 2)}</span>`).join('')}</div></div>
     <div class="hc defi"><p class="sm">Défi du jour</p><h2>10 questions mélangées, tous chapitres</h2><p class="sm">${done ? 'Défi fait aujourd’hui. Tu peux rejouer, XP normaux.' : 'XP doublés sur ta première partie du jour.'}</p><button class="btn y" data-go="defi">${done ? 'Rejouer le défi' : 'Lancer le défi'}</button></div>
   </div></section>
+  <section class="band revcta"><div class="wrap"><div class="ctabox"><div><h2>Tu reprends après une pause ?</h2><p class="mut">Révision express : l’essentiel et les pièges de tous les chapitres sur une seule page, puis un quiz de 20 questions qui les fait tous tourner.</p></div><div class="row"><a class="btn k" href="#revision">Ouvrir la révision</a><button class="btn y" data-go="mix">Quiz de révision</button></div></div></div></section>
   <section class="band"><div class="wrap">
     <div class="sh"><h2>Ton parcours</h2><p class="mut">Dans l’ordre du programme AST Prep. Lis le cours, puis joue jusqu’aux 3 étoiles (10/10 au quiz).</p></div>
     ${errs ? `<div class="revc"><div><b>${errs} type${errs > 1 ? 's' : ''} de questions à revoir</b><p class="sm mut">Tes erreurs reviennent ici jusqu’à ce que tu y répondes juste.</p></div><button class="btn k" data-go="rev">Réviser mes erreurs</button></div>` : ''}
@@ -106,11 +107,12 @@ function mkItem(c, k) {
 function genItem() {
   const s = R.src;
   if (s.kind === 'rev') { const e = errList(s.only); if (e.length) { const tot = e.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot, id = e[0][0]; for (const [k, n] of e) { r -= n; if (r < 0) { id = k; break; } } const i = id.indexOf(':'), c = CH[id.slice(0, i)]; if (c) return mkItem(c, id.slice(i + 1)); } }
-  const c = s.kind === 'chap' ? CH[s.id] : rnd(CHAPTERS);
+  if (s.kind === 'mix' && !R.rot) { R.rot = shuf(CHAPTERS); R.gi = 0; }
+  const c = s.kind === 'chap' ? CH[s.id] : s.kind === 'mix' ? R.rot[R.gi++ % R.rot.length] : rnd(CHAPTERS);
   return R.game === 'intrus' || R.game === 'mise' ? mkItem(c, R.game) : mkItem(c);
 }
 function uniqueItems(n) { const out = []; for (let i = 0; i < n; i++) { let it, t = 0; do it = genItem(); while (out.some(o => o.q === it.q) && ++t < 8); out.push(it); } return out; }
-function title() { return R.src.kind === 'defi' ? 'Défi du jour' : R.src.kind === 'rev' ? 'Révision des erreurs' : `${CH[R.src.id].title} · ${GAMES[R.game].name}`; }
+function title() { return R.src.kind === 'defi' ? 'Défi du jour' : R.src.kind === 'mix' ? 'Révision express' : R.src.kind === 'rev' ? 'Révision des erreurs' : R.src.n ? `${CH[R.src.id].title} · ${R.src.n} questions` : `${CH[R.src.id].title} · ${GAMES[R.game].name}`; }
 function start(src, game) {
   stopRun();
   if (src.kind === 'rev' && !errList(src.only).length) { toast('Aucune erreur à revoir pour l’instant.'); return; }
@@ -119,7 +121,7 @@ function start(src, game) {
   window.scrollTo(0, 0);
   if (game === 'paires') return startPairs();
   if (game === 'chrono' || game === 'vf') R.end = Date.now() + (game === 'vf' ? 45000 : 60000);
-  else R.items = uniqueItems(game === 'intrus' || game === 'mise' ? 8 : src.kind === 'rev' ? Math.min(10, Math.max(5, errList(src.only).length * 2)) : 10);
+  else R.items = uniqueItems(game === 'intrus' || game === 'mise' ? 8 : src.kind === 'rev' ? Math.min(10, Math.max(5, errList(src.only).length * 2)) : src.kind === 'mix' ? 20 : src.n || 10);
   tick = setInterval(clock, 200);
   game === 'vf' ? askVF() : ask();
 }
@@ -226,28 +228,39 @@ function finish() {
   if (!R || R.done) return; R.done = true; clearInterval(tick); clearTimeout(tmo);
   const n = R.res.length, ok = R.res.filter(r => r.ok).length, pct = n ? Math.round(ok / n * 100) : 0, dur = Date.now() - R.t0;
   const timedRes = R.res.filter(r => r.dt), avg = timedRes.length ? timedRes.reduce((s, r) => s + r.dt, 0) / timedRes.length / 1000 : 0;
-  const key = (R.src.kind === 'chap' ? R.src.id : R.src.kind) + ':' + R.game, prev = S.best[key];
+  const key = (R.src.kind === 'chap' ? R.src.id : R.src.kind) + ':' + R.game + (R.src.n ? R.src.n : ''), prev = S.best[key];
   let xp = ok * (R.src.kind === 'chap' ? GAMES[R.game].xp : 10), rec = '';
-  if (R.game === 'quiz' || R.game === 'intrus' || R.game === 'mise') { if (n && ok === n) { xp += 30; if (R.game === 'quiz') S.perfect++; } if (prev == null || pct > prev) { S.best[key] = pct; if (prev != null) rec = `Nouveau meilleur score (avant : ${prev} %)`; } }
+  if (R.game === 'quiz' || R.game === 'intrus' || R.game === 'mise') { if (n && ok === n) { xp += 30; if (R.game === 'quiz' && !R.src.n && R.src.kind !== 'mix') S.perfect++; } if (prev == null || pct > prev) { S.best[key] = pct; if (prev != null) rec = `Nouveau meilleur score (avant : ${prev} %)`; } }
   else if (R.game === 'paires') { if (!R.miss) xp += 10; if (!R.miss && dur < 30000) S.pairsFast++; if (prev == null || dur < prev) { S.best[key] = dur; if (prev != null) rec = `Nouveau record (avant : ${mmss(prev)})`; } }
   else if (prev == null || ok > prev) { S.best[key] = ok; if (prev != null) rec = `Nouveau record (avant : ${prev})`; else if (ok) rec = 'Premier record enregistré'; }
   if (R.src.kind === 'defi' && S.defi !== today()) { xp *= 2; S.defi = today(); if (pct >= 70) S.defis++; rec = (rec ? rec + ' · ' : '') + 'XP doublés (défi du jour)'; }
-  const st = R.src.kind === 'chap' && R.game === 'quiz' ? stars(R.src.id) : null;
+  const st = R.src.kind === 'chap' && R.game === 'quiz' && !R.src.n ? stars(R.src.id) : null;
   S.sessions++; markDay(); addXp(xp); badges(); save(); topbar();
   const bad = R.res.filter(r => !r.ok), uniq = [...new Map(bad.map(r => [r.it.q, r])).values()];
   const vd = R.game === 'paires' ? (R.miss ? `${R.miss} erreur${R.miss > 1 ? 's' : ''} d’association : refais la série pour la boucler sans faute.` : 'Sans faute. Vise moins de 30 secondes.') : verdict(pct, avg, n);
   const ans = r => r.val === true ? 'Oui' : r.val === false ? 'Non' : r.val;
   R.bilan = `Bilan Circuit TAGE MAGE · ${new Date().toLocaleDateString('fr-FR')}\n${title()}\nScore : ${ok}/${n} (${pct} %) · durée ${mmss(dur)}${avg ? ` · ${fr(avg.toFixed(1))} s par question` : ''}\n` + (uniq.length ? 'Erreurs :\n' + uniq.map(r => `- ${r.it.q.replace(/<[^>]+>/g, '')} : répondu ${String(ans(r)).replace(/<[^>]+>/g, '')}, attendu ${String(r.it.a).replace(/<[^>]+>/g, '')}`).join('\n') : 'Aucune erreur') + `\nVerdict : ${vd}`;
-  const back = R.src.kind === 'chap' ? `#${R.src.id}-jeux` : '#accueil';
+  const back = R.src.n || R.src.kind === 'mix' ? '#revision' : R.src.kind === 'chap' ? `#${R.src.id}-jeux` : '#accueil';
   $('#stage').innerHTML = nb(`<div class="sum"><div class="finish" aria-hidden="true"></div>
   <div class="sumhead"><div class="big">${R.game === 'paires' ? mmss(dur) : `${ok}<small>/${n}</small>`}</div>
   <div><p class="xpg">+${xp} XP</p>${st !== null ? starRow(st) : ''}<p class="mut">${R.game === 'paires' ? `${R.pairs.length} paires · ${R.miss} erreur${R.miss > 1 ? 's' : ''}` : `${pct} % de réussite${avg ? ` · ${fr(avg.toFixed(1))} s par question` : ''}`}</p>${rec ? `<p class="rec">${rec}</p>` : ''}</div></div>
   <p class="verdict">${vd}</p>
   ${uniq.length ? `<h3>À retenir</h3><ul class="errl">${uniq.map(r => `<li><span class="eq">${r.it.q}</span><span>ta réponse : ${esc(String(ans(r)).replace(/<[^>]+>/g, ''))} · attendu : <b>${r.it.a}</b></span>${r.it.x ? `<small>${r.it.x}</small>` : ''}</li>`).join('')}</ul>` : ''}
-  <div class="row"><button class="btn k" data-act="again">Rejouer</button>${bad.length && R.game !== 'paires' ? '<button class="btn" data-act="redo">Revoir mes erreurs</button>' : ''}<a class="btn" href="${back}">${R.src.kind === 'chap' ? 'Autres jeux' : 'Parcours'}</a><button class="btn" data-act="copy">Copier le bilan</button></div><p class="hint" id="cpm"></p></div>`);
+  <div class="row"><button class="btn k" data-act="again">Rejouer</button>${bad.length && R.game !== 'paires' ? '<button class="btn" data-act="redo">Revoir mes erreurs</button>' : ''}<a class="btn" href="${back}">${back === '#revision' ? 'Retour à la révision' : R.src.kind === 'chap' ? 'Autres jeux' : 'Parcours'}</a><button class="btn" data-act="copy">Copier le bilan</button></div><p class="hint" id="cpm"></p></div>`);
 }
 
 /* ---------- Trophées et réglages ---------- */
+function revision() {
+  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back noprint" href="#accueil">← Parcours</a><h1>Révision express</h1>
+  <p class="lead">Tout le programme en un coup d’œil : l’essentiel et les pièges de chaque chapitre. Relis une fiche à voix haute, puis fais ses 5 questions pour vérifier que ça revient.</p>
+  <div class="row l noprint"><button class="btn y" data-go="mix">Quiz de révision · 20 questions, tous chapitres</button><button class="btn" data-print>Imprimer ou enregistrer en PDF</button></div>
+  <div class="revnav noprint">${CHAPTERS.map(c => `<button class="chipb" data-to="r-${c.id}"><b>${c.short}</b> ${c.title}</button>`).join('')}</div></div></section>
+  <section class="band"><div class="wrap revgrid">${CHAPTERS.map(c => `<article class="rev" id="r-${c.id}">
+    <div class="revh"><span class="rnode">${c.short}</span><div><p class="sm mut">${c.label} · ${c.tag}</p><h2>${c.title}</h2></div></div>
+    <ul class="ess">${(c.essentiel || []).map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join('')}</ul>
+    ${c.pieges?.length ? `<div class="pie"><b>Pièges</b><ul>${c.pieges.map(p => `<li>${p}</li>`).join('')}</ul></div>` : ''}
+    <div class="row l noprint"><button class="btn k sm" data-q5="${c.id}">5 questions</button><a class="btn sm" href="#${c.id}">Cours complet</a></div></article>`).join('')}</div></section>`);
+}
 function trophies() {
   const n = S.stats.n, p = n ? Math.round(S.stats.ok / n * 100) : 0;
   app.innerHTML = `<section class="band chd"><div class="wrap"><h1>Trophées</h1><p class="lead">${Object.keys(S.badges).length} sur ${BADGES.length} débloqués.</p></div></section>
@@ -269,7 +282,8 @@ function settings() {
 function route() {
   stopRun(); topbar();
   const h = decodeURIComponent(location.hash.slice(1)) || 'accueil';
-  if (h === 'trophees') trophies();
+  if (h === 'revision') revision();
+  else if (h === 'trophees') trophies();
   else if (h === 'reglages') settings();
   else { const tab = h.endsWith('-jeux') ? 'jeux' : 'cours', id = h.replace(/-jeux$/, ''); if (CH[id]) chapter(CH[id], tab); else home(); }
   window.scrollTo(0, 0);
@@ -284,6 +298,10 @@ document.addEventListener('click', e => {
   if (d.read) { if (!S.read[d.read]) { S.read[d.read] = today(); addXp(20); badges(); save(); toast('<b>+20 XP</b> Cours validé'); } return route(); }
   if (d.go === 'defi') return start({ kind: 'defi' }, 'quiz');
   if (d.go === 'rev') return start({ kind: 'rev', only: d.only }, 'quiz');
+  if (d.go === 'mix') return start({ kind: 'mix' }, 'quiz');
+  if (d.q5) return start({ kind: 'chap', id: d.q5, n: 5 }, 'quiz');
+  if (d.to) { const t = document.getElementById(d.to); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (d.print !== undefined) { try { window.print(); } catch (err) { toast('Impression indisponible ici : ouvre le site dans ton navigateur, puis Cmd + P.'); } return; }
   if (d.game) return start({ kind: 'chap', id: d.ch }, d.game);
   if (d.quit !== undefined) return route();
   if (d.yn) return respond(d.yn === '1');

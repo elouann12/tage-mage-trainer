@@ -11,6 +11,8 @@ const cells = a => `<div class="cells">${a.map(([l, r]) => `<div><span>${l}</spa
 export default {
   id: 'racines', short: '8', label: 'Chapitre 8', tag: 'Calcul', title: 'Les racines carrées',
   intro: 'Racines parfaites, valeurs approchées, simplification et les règles de calcul (et leurs pièges).',
+  essentiel: [["Produit, quotient", "√(a × b) = √a × √b ; √(a ÷ b) = √a ÷ √b"], ["Simplifier", "plus grand carré qui divise : √72 = √36 × √2 = 6√2"], ["Encadrer", "√50 : 49 < 50 < 64, donc entre 7 et 8"], ["Valeurs", "√2 ≈ 1,414 · √3 ≈ 1,732 · √5 ≈ 2,236"]],
+  pieges: ["√(a + b) ≠ √a + √b : √(9 + 16) = 5, pas 7.", "Une racine carrée est toujours positive."],
   lesson: [
     { h: 'Définition', p: '√a est le nombre <b>positif</b> dont le carré vaut a : √49 = 7 (et pas −7). On ne prend la racine que d’un nombre positif ou nul.' },
     { h: 'Les racines parfaites', html: () => cells(Array.from({ length: S.set.sq }, (_, i) => ['√' + g((i + 1) ** 2), i + 1])) },

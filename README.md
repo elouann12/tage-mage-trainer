@@ -9,6 +9,7 @@ Plateforme d'entraînement aux automatismes du TAGE MAGE : un cours et des mini-
 - **Parcours** : un checkpoint par chapitre (4 Divisibilité, 5 Relatifs, Calcul mental, 6 Premiers, 7 Carrés & cubes, 8 Racines, 9 Puissances, 10 Fractions, 11 Produits en croix, Pourcentages et intérêts (dont bases 100), Probabilités, Vitesse, 12 Équations, 13 Deux inconnues, 14 Inéquations, 15 Second degré, bonus Alphabet).
 - **Cours** : règles, astuces, pièges et « Teste-toi » à révéler.
 - **Jeux** : Quiz (10 questions corrigées), Contre-la-montre (60 s), Vrai ou faux (45 s), Paires, Trouve l'intrus, Mise en équation (traduire un problème écrit).
+- **Révision express** : l’essentiel et les pièges de tous les chapitres sur une page imprimable, un quiz de 20 questions qui fait tourner tous les chapitres, et 5 questions rapides par chapitre.
 - **Défi du jour** (XP doublés une fois par jour) et **Révision des erreurs** (chaque type de question raté revient jusqu'à ce qu'on y réponde juste).
 - **Progression** dans le navigateur (localStorage), avec export / import par code dans les Réglages.
 
@@ -29,7 +30,7 @@ Aucun outil de build : ce sont des fichiers statiques servis tels quels par GitH
 ## Ajouter un chapitre
 
 1. Copier un fichier de `js/chapters/` (par exemple `puissances.js`) et le renommer.
-2. Remplir `id`, `short` (le numéro affiché), `label`, `tag`, `title`, `intro`.
+2. Remplir `id`, `short` (le numéro affiché), `label`, `tag`, `title`, `intro`, puis `essentiel` (liste de `[notion, règle ou exemple]`) et `pieges` (liste de phrases) pour la page Révision.
 3. Écrire le cours dans `lesson` : chaque bloc peut avoir `h`, `p`, `rules` (`[étiquette, règle, exemple]`), `html`, `tip`, `trap`, `check` (`{ q, a }`).
 4. Écrire les générateurs dans `gens`. Chaque générateur renvoie une question :
 

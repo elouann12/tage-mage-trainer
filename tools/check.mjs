@@ -3,6 +3,7 @@ import { CHAPTERS } from '../js/chapters/index.js';
 import { check, wrongs, pn } from '../js/lib.js';
 let errs=0, n=0;
 for (const c of CHAPTERS) {
+  if (!Array.isArray(c.essentiel) || !c.essentiel.length || !Array.isArray(c.pieges)) { errs++; console.log('ESSENTIEL manquant', c.id); }
   for (const b of c.lesson) { if (typeof b.html==='function') b.html(); }
   const keys=[...Object.keys(c.gens), ...(c.intrus?['intrus']:[]), ...(c.mise?['mise']:[])];
   for (const k of keys) for (let i=0;i<400;i++) {

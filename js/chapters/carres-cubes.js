@@ -12,6 +12,8 @@ const sqWhy = (n, v) => {
 export default {
   id: 'carres-cubes', short: '7', label: 'Chapitre 7', tag: 'Calcul · Logique', title: 'Carrés & cubes',
   intro: 'Les carrés et les cubes à connaître par cœur, et les astuces pour reconnaître un carré ou retrouver une racine cubique.',
+  essentiel: [["Carrés 11 à 25", "121 144 169 196 225 256 289 324 361 400 441 484 529 576 625"], ["Cubes 2 à 12", "8 27 64 125 216 343 512 729 1 000 1 331 1 728"], ["Carrés consécutifs", "(n + 1)² = n² + 2n + 1 : 16² = 225 + 31 = 256"], ["Racine cubique", "unité du cube → unité de la racine (2↔8, 3↔7, les autres identiques)"]],
+  pieges: ["Un carré ne finit jamais par 2, 3, 7 ou 8.", "Le Grand Manuel recommande les carrés jusqu’à 25 et les cubes jusqu’à 20."],
   lesson: [
     { h: 'Pourquoi par cœur', p: 'En Logique, une série entière peut être faite de carrés ou de cubes (parfois seulement pairs ou impairs). En Calcul, ils servent à toutes les astuces. Le Grand Manuel conseille les <b>carrés jusqu’à 25</b> et les <b>cubes jusqu’à 20</b> : règle ta plage dans les Réglages.' },
     { h: 'Les carrés', html: () => cells(range(1, S.set.sq).map(n => [n + '²', g(n * n), n % 5 === 0])) },

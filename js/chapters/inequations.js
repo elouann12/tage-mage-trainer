@@ -28,6 +28,8 @@ const P = problemSet(T);
 export default {
   id: 'inequations', short: '14', label: 'Chapitre 14', tag: 'Calcul · Conditions minimales', title: 'Les inéquations',
   intro: 'Résoudre comme une équation, sans oublier d’inverser le sens au bon moment, et traduire « au moins », « au plus », « à partir de ».',
+  essentiel: [["Règle", "× ou ÷ par un négatif inverse le sens"], ["Strict / large", "x > 5 : plus petit entier 6 ; x ≥ 5 : 5"], ["Traduire", "au moins ≥ ; au plus ≤ ; « à partir de combien » = plus petit entier qui marche"]],
+  pieges: ["Vérifie avec une valeur test pour ne pas oublier l’inversion.", "Coût avec abonnement : l’abonnement ne se paie qu’une fois."],
   lesson: [
     { h: 'Comme une équation, à un détail près', p: 'On isole x avec les mêmes gestes que pour une équation. <b>Une seule règle change</b> : multiplier ou diviser par un nombre négatif inverse le sens de l’inégalité.',
       rules: [['Sans danger', 'ajouter, retirer, multiplier ou diviser par un positif', '3x − 4 > 11 → 3x > 15 → x > 5'], ['On inverse', 'multiplier ou diviser par un négatif', '−2x ≤ 8 → x ≥ −4']],

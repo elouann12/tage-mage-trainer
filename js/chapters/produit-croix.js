@@ -5,6 +5,8 @@ const OBJ = ['cahiers', 'places de concert', 'litres d’huile moteur', 'billets
 export default {
   id: 'produit-croix', short: '11', label: 'Chapitre 11', tag: 'Calcul · Conditions minimales', title: 'Les produits en croix',
   intro: 'Résoudre une proportionnalité en deux lignes, et repérer le piège de la proportionnalité inverse.',
+  essentiel: [["Méthode", "a → b, c → ? : ? = b × c ÷ a"], ["Astuce", "simplifie avant de multiplier, et retire les zéros en trop (milliers, millions)"], ["Pourcentage", "18 sur 24 : 18 × 100 ÷ 24 = 75 %"]],
+  pieges: ["Proportionnalité inverse (ouvriers/jours, vitesse/temps) : c’est le produit qui reste constant, pas un produit en croix.", "Garde la même unité dans chaque colonne du tableau."],
   lesson: [
     { h: 'Quand l’utiliser', p: 'Dès que deux grandeurs sont <b>proportionnelles</b> (doubler l’une double l’autre) et que tu connais 3 valeurs sur 4. Prix et quantité, distance et temps à vitesse constante, recette et nombre de personnes, échelle d’une carte…' },
     { h: 'La méthode', html: '<div class="cross"><span>a</span><span>b</span><span>c</span><span class="cq">?</span></div>', rules: [['Tableau', 'une colonne par grandeur, même unité dans chaque colonne', 'a → b, c → ?'], ['Formule', 'a × ? = b × c, donc ? = b × c ÷ a', '4 → 10, 6 → 10 × 6 ÷ 4 = 15']],

@@ -14,6 +14,8 @@ const NEG = [
 export default {
   id: 'puissances', short: '9', label: 'Chapitre 9', tag: 'Calcul', title: 'Les puissances',
   intro: 'Les règles de calcul sur les exposants, les puissances de 2 et de 3 à reconnaître, et les identités remarquables.',
+  essentiel: [["Même base", "aⁿ × aᵖ = aⁿ⁺ᵖ ; aⁿ ÷ aᵖ = aⁿ⁻ᵖ ; (aⁿ)ᵖ = aⁿˣᵖ"], ["Exposants spéciaux", "a⁰ = 1 ; a⁻ⁿ = 1/aⁿ : 2⁻³ = 1/8"], ["Même exposant", "aⁿ × bⁿ = (ab)ⁿ : 4³ × 25³ = 100³"], ["À connaître", "2¹⁰ = 1 024 ; 3⁶ = 729 ; 5⁴ = 625"], ["Identités", "(a ± b)² = a² ± 2ab + b² ; a² − b² = (a + b)(a − b) : 51² − 49² = 200"]],
+  pieges: ["Produit : on additionne les exposants ; puissance de puissance : on les multiplie.", "Un exposant négatif ne rend pas le résultat négatif."],
   lesson: [
     { h: 'Définitions', rules: [['aⁿ', 'a multiplié n fois par lui-même', '2⁵ = 32'], ['a⁰', 'vaut 1 (pour a ≠ 0)', '7⁰ = 1'], ['a⁻ⁿ', 'vaut 1 / aⁿ', '2⁻³ = 1/8']] },
     { h: 'Même base : on travaille sur les exposants', rules: [['Produit', 'aⁿ × aᵖ = aⁿ⁺ᵖ', '2⁵ × 2³ = 2⁸'], ['Quotient', 'aⁿ ÷ aᵖ = aⁿ⁻ᵖ', '5⁷ ÷ 5⁴ = 5³'], ['Puissance', '(aⁿ)ᵖ = aⁿˣᵖ', '(3²)⁴ = 3⁸']],
