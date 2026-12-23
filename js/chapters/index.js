@@ -20,13 +20,15 @@ import suites from './suites.js';
 import productivite from './productivite.js';
 import rapports from './rapports.js';
 import geometrie from './geometrie.js';
+import pgcdPpcm from './pgcd-ppcm.js';
+import denombrement from './denombrement.js';
 import equations from './equations.js';
 import systemes from './systemes.js';
 import inequations from './inequations.js';
 import secondDegre from './second-degre.js';
 import alphabet from './alphabet.js';
 
-const LIST = [divisibilite, relatifs, calculMental, premiers, carresCubes, racines, puissances, fractions, produitCroix, pourcentages, probabilites, vitesse, contenance, suites, productivite, rapports, geometrie, equations, systemes, inequations, secondDegre, alphabet];
+const LIST = [divisibilite, relatifs, calculMental, premiers, carresCubes, racines, puissances, fractions, produitCroix, pourcentages, probabilites, vitesse, contenance, suites, productivite, rapports, geometrie, pgcdPpcm, denombrement, equations, systemes, inequations, secondDegre, alphabet];
 
 let n = 0;
 for (const c of LIST) if (!c.bonus) { n++; c.short = String(n); c.label = `Chapitre ${n}`; }

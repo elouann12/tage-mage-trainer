@@ -67,8 +67,24 @@ const M = [
     q: () => `Un carré de ${ri(4, 12)} cm de côté contient un cercle qui touche ses quatre côtés. Quelle est l’aire des coins hors du cercle ?` },
   { id: 'grille', ch: 'geometrie', grp: 'compte', label: 'Choisir 2 traits par direction (dénombrement)', why: 'Compter des rectangles : un rectangle = 2 traits verticaux et 2 horizontaux, on multiplie les deux choix.',
     q: () => `Combien de rectangles (carrés compris) peut-on voir dans une grille de ${ri(3, 5)} colonnes sur ${ri(2, 4)} lignes ?` },
-  { id: 'segments', ch: 'geometrie', grp: 'compte', label: 'Paires : n(n − 1) ÷ 2', why: 'Relier des points deux à deux, des poignées de main : chaque paire est comptée une seule fois.',
+  { id: 'segments', ch: 'denombrement', grp: 'compte', label: 'Paires : n(n − 1) ÷ 2', why: 'Relier des points deux à deux, des poignées de main : chaque paire est comptée une seule fois.',
     q: () => rnd([`${ri(6, 14)} personnes se serrent toutes la main une fois. Combien de poignées de main ?`, `Combien de segments relient ${ri(5, 12)} points dont jamais 3 ne sont alignés ?`]) },
+  // Dénombrement
+  { id: 'arr', ch: 'denombrement', grp: 'compte', label: 'Arrangement : l’ordre compte (n × (n − 1) × …)', why: 'Places ou rôles différents (podium, président/trésorier) : échanger deux personnes change le résultat, on ne divise pas.',
+    q: () => rnd([`${ri(8, 15)} coureurs prennent le départ. Combien de podiums (or, argent, bronze) possibles ?`, `Parmi ${ri(8, 20)} membres, on élit un président, un trésorier et un secrétaire. Combien de bureaux possibles ?`]) },
+  { id: 'comb', ch: 'denombrement', grp: 'compte', label: 'Combinaison : l’ordre ne compte pas (÷ p!)', why: 'Un simple groupe (délégués, main de cartes) : le même groupe rangé autrement ne compte pas, on divise par p!.',
+    q: () => rnd([`On choisit ${ri(2, 4)} délégués parmi ${ri(20, 30)} élèves. Combien de groupes possibles ?`, `Combien de mains de ${ri(2, 5)} cartes avec un jeu de 32 cartes ?`]) },
+  { id: 'rep', ch: 'denombrement', grp: 'compte', label: 'Avec répétition : n puissance p', why: 'Chaque position peut reprendre n’importe quelle valeur (code, plaque) : on multiplie n par lui-même p fois.',
+    q: () => `Un cadenas a ${ri(3, 5)} molettes de 10 chiffres. Combien de combinaisons possibles ?` },
+  { id: 'anag', ch: 'denombrement', grp: 'compte', label: 'Anagrammes : n! ÷ (répétitions)!', why: 'On range toutes les lettres, mais échanger deux lettres identiques ne crée rien : on divise par la factorielle de chaque répétition.',
+    q: () => `Combien de « mots » différents peut-on écrire avec toutes les lettres de ${rnd(['BALLE', 'ANANAS', 'LETTRE', 'TENNIS', 'POMME'])} ?` },
+  { id: 'elim', ch: 'denombrement', grp: 'compte', label: 'Élimination directe : N − 1 matchs', why: 'Chaque match élimine un joueur et il ne doit en rester qu’un.',
+    q: () => `${rnd([16, 32, 64, 128])} joueurs disputent un tournoi à élimination directe. Combien de matchs en tout ?` },
+  // PGCD et PPCM
+  { id: 'pgcd', ch: 'pgcd-ppcm', grp: 'arith', label: 'PGCD (plus grand diviseur commun)', why: 'On découpe en lots identiques, les plus grands possibles : la réponse divise toutes les quantités.',
+    q: () => rnd([`Avec ${ri(4, 12) * 12} croissants et ${ri(4, 12) * 8} pains au chocolat, on fait le plus possible de plateaux identiques. Combien de plateaux ?`, `On veut couvrir un sol de ${ri(3, 9) * 60} cm sur ${ri(2, 7) * 40} cm avec les plus grands carreaux carrés possibles, sans découpe. Quel côté ?`]) },
+  { id: 'ppcm', ch: 'pgcd-ppcm', grp: 'arith', label: 'PPCM (plus petit multiple commun)', why: 'Deux cycles qui se retrouvent (bus, phares, rotations) : la réponse est un multiple commun, le plus petit.',
+    q: () => rnd([`Un bus passe toutes les ${rnd([12, 15, 18, 20])} min, un autre toutes les ${rnd([24, 30, 45])} min. Partis ensemble à 8 h, quand repartent-ils ensemble ?`, `Deux roues dentées de ${ri(12, 24)} et ${ri(30, 40)} dents tournent ensemble. Après combien de dents les repères se réalignent-ils ?`]) },
 ];
 export const METHODS = M;
 const BY = Object.fromEntries(M.map(m => [m.id, m]));

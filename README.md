@@ -6,7 +6,7 @@ Plateforme d'entraînement aux automatismes du TAGE MAGE : un cours et des mini-
 
 ## Ce qu'il y a dedans
 
-- **Parcours** : un checkpoint par chapitre, numérotés automatiquement à partir de 1 dans l'ordre de `js/chapters/index.js` (1 Divisibilité, 2 Relatifs, 3 Calcul mental, 4 Premiers, 5 Carrés & cubes, 6 Racines, 7 Puissances, 8 Fractions, 9 Produits en croix, 10 Pourcentages, 11 Probabilités, 12 Vitesse, 13 Contenance, 14 Suites, 15 Productivité, 16 Rapports, 17 Géométrie, 18 Équations, 19 Deux inconnues, 20 Inéquations, 21 Second degré, bonus Alphabet).
+- **Parcours** : un checkpoint par chapitre, numérotés automatiquement à partir de 1 dans l'ordre de `js/chapters/index.js` (1 Divisibilité, 2 Relatifs, 3 Calcul mental, 4 Premiers, 5 Carrés & cubes, 6 Racines, 7 Puissances, 8 Fractions, 9 Produits en croix, 10 Pourcentages, 11 Probabilités, 12 Vitesse, 13 Contenance, 14 Suites, 15 Productivité, 16 Rapports, 17 Géométrie, 18 PGCD et PPCM, 19 Dénombrement, 20 Équations, 21 Deux inconnues, 22 Inéquations, 23 Second degré, bonus Alphabet).
 - **Cours** : règles, astuces, pièges et « Teste-toi » à révéler.
 - **Jeux** : Quiz (10 questions corrigées), Contre-la-montre (60 s), Vrai ou faux (45 s), Paires, Trouve l'intrus, Mise en équation (traduire un problème écrit), Quelle méthode ? (reconnaître l'outil sans calculer, banque d'énoncés dans `js/methodes.js`).
 - **Révision espacée** : chaque chapitre joué est replanifié (1, 3, 7, 14, 30, 60 jours si réussi à 80 % ou plus, le lendemain sous 60 %). L'accueil propose la « Révision du jour ».
