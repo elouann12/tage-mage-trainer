@@ -66,3 +66,14 @@ export function problemSet(T) {
     pb: () => { const t = rnd(T)(); return { q: `${t.txt} ${t.ask}`, t: 'num', neg: t.sol < 0, v: t.sol, a: g(t.sol) + (t.unit ? ' ' + t.unit : ''), s: g(t.sol), x: `${t.def} ${t.eq}. ${t.steps}` }; },
   };
 }
+
+// Test chronométré : transforme une question en QCM à 5 choix (format TAGE MAGE).
+// Renvoie null si la question ne s'y prête pas (oui/non, lettre, pas assez de leurres crédibles).
+export function toTest(it) {
+  if (it.t === 'qcm') return it.c.length >= 3 ? { ...it } : null;
+  if (it.t !== 'num') return null;
+  const s = String(it.s ?? it.a), a = String(it.a), unit = a.startsWith(s) ? a.slice(s.length) : '';
+  const w = wrongs(it, 4); if (w.length < 3) return null;
+  const v = s + unit, c = shuf([v, ...w.map(x => x + unit)]);
+  return new Set(c).size === c.length ? { ...it, t: 'qcm', c, v, a: v } : null;
+}

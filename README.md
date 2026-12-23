@@ -8,10 +8,13 @@ Plateforme d'entraînement aux automatismes du TAGE MAGE : un cours et des mini-
 
 - **Parcours** : un checkpoint par chapitre, numérotés automatiquement à partir de 1 dans l'ordre de `js/chapters/index.js` (1 Divisibilité, 2 Relatifs, 3 Calcul mental, 4 Premiers, 5 Carrés & cubes, 6 Racines, 7 Puissances, 8 Fractions, 9 Produits en croix, 10 Pourcentages, 11 Probabilités, 12 Vitesse, 13 Contenance, 14 Suites, 15 Productivité, 16 Rapports, 17 Géométrie, 18 Équations, 19 Deux inconnues, 20 Inéquations, 21 Second degré, bonus Alphabet).
 - **Cours** : règles, astuces, pièges et « Teste-toi » à révéler.
-- **Jeux** : Quiz (10 questions corrigées), Contre-la-montre (60 s), Vrai ou faux (45 s), Paires, Trouve l'intrus, Mise en équation (traduire un problème écrit).
+- **Jeux** : Quiz (10 questions corrigées), Contre-la-montre (60 s), Vrai ou faux (45 s), Paires, Trouve l'intrus, Mise en équation (traduire un problème écrit), Quelle méthode ? (reconnaître l'outil sans calculer, banque d'énoncés dans `js/methodes.js`).
+- **Révision espacée** : chaque chapitre joué est replanifié (1, 3, 7, 14, 30, 60 jours si réussi à 80 % ou plus, le lendemain sous 60 %). L'accueil propose la « Révision du jour ».
+- **Test chronométré** (`#test`) : 15 questions à 5 choix en 20 minutes, navigation libre, correction à la fin. Barème : celui du site officiel (page « Comprendre son score », vérifiée le 23/12/2026) qui n'applique pas de pénalité aux mauvaises réponses ; le score affiché est le nombre de bonnes réponses.
+- **Progrès** (`#progres`) : tableau de vitesse (temps médian des 40 dernières réponses par chapitre), planning de révision, trophées.
 - **Révision express** : l’essentiel et les pièges de tous les chapitres sur une page imprimable, un quiz de 20 questions qui fait tourner tous les chapitres, et 5 questions rapides par chapitre.
 - **Défi du jour** (XP doublés une fois par jour) et **Révision des erreurs** (chaque type de question raté revient jusqu'à ce qu'on y réponde juste).
-- **Progression** dans le navigateur (localStorage), avec export / import par code dans les Réglages.
+- **Progression** dans le navigateur (localStorage, clé `tmt-v1`), avec export / import par code dans les Réglages. Les champs `srs`, `spd` et `tests` ont été ajoutés avec une valeur par défaut : une ancienne sauvegarde se charge sans perte.
 
 ## Structure
 

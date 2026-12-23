@@ -19,3 +19,16 @@ for (const c of CHAPTERS) {
   }
 }
 console.log("questions", n, "erreurs", errs); if (errs) process.exit(1);
+
+// « Quelle méthode ? » et conversion en QCM du test chronométré
+{
+  const { METHODS, methodItem } = await import('../js/methodes.js');
+  const { toTest, rnd } = await import('../js/lib.js');
+  const ids = new Set(CHAPTERS.map(c => c.id)); let bad = 0, n = 0;
+  for (const m of METHODS) { if (!ids.has(m.ch)) { bad++; console.log('méthode sans chapitre', m.id); } for (let i = 0; i < 50; i++) { const q = m.q(); if (typeof q !== 'string' || /undefined|NaN/.test(q)) { bad++; console.log('énoncé', m.id, q); break; } } }
+  for (let i = 0; i < 3000; i++) { const it = methodItem(i % 2 ? null : rnd(METHODS).ch); n++; if (it.c.length !== 5 || new Set(it.c).size !== 5 || !it.c.includes(it.v)) { bad++; console.log('qcm méthode', it); break; } }
+  const conv = {};
+  for (const c of CHAPTERS) { let okc = 0; for (let i = 0; i < 200; i++) { const raw = c.gens[rnd(Object.keys(c.gens))](); const it = toTest({ ...raw, s: raw.s ?? raw.a }); if (!it) continue; okc++; n++; if (new Set(it.c).size !== it.c.length || !it.c.includes(it.v) || it.c.some(x => /undefined|NaN/.test(x))) { bad++; console.log('qcm test', c.id, it.q, it.c, it.v); break; } } conv[c.id] = okc / 2; }
+  console.log('méthodes/test', n, 'erreurs', bad, '| % convertible en QCM :', Object.entries(conv).map(([k, v]) => k + ' ' + v).join(', '));
+  if (bad) process.exitCode = 1;
+}

@@ -1,11 +1,14 @@
 import { CHAPTERS } from './chapters/index.js';
-import { S, save, replace, reset, today, streak, last7, markDay, xpFor, level, rank, answer, mastery, stars, errList, BADGES, newBadges } from './store.js';
-import { rnd, shuf, g, fr, esc, check, wrongs } from './lib.js';
+import { S, save, replace, reset, today, streak, last7, markDay, xpFor, level, rank, answer, mastery, stars, errList, BADGES, newBadges, srsUpdate, dueList, nextDue, daysUntil, spdRec, speed, GAPS } from './store.js';
+import { methodItem, methodsOf } from './methodes.js';
+import { rnd, shuf, g, fr, esc, check, wrongs, toTest } from './lib.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const CH = Object.fromEntries(CHAPTERS.map(c => [c.id, c]));
 const IDS = CHAPTERS.map(c => c.id);
+const CORE = CHAPTERS.filter(c => !c.bonus);   // chapitres du programme (sans le bonus Alphabet)
+const TEST_N = 15, TEST_MS = 20 * 60000;      // format officiel d’un sous-test : 15 questions en 20 minutes
 const ICON = {
   flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2c.6 3.6 5.5 5.7 5.5 11.4A6.5 6.5 0 0 1 5.5 14c0-3 1.6-5 3.1-6.2.1 2 1 3.4 2.4 3.7C10.4 7.8 11 4.6 13 2z" fill="currentColor"/></svg>',
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="currentColor"/></svg>',
@@ -18,7 +21,10 @@ const GAMES = {
   paires: { name: 'Paires', sub: 'Associe 6 questions à leur réponse', xp: 3 },
   intrus: { name: 'Trouve l’intrus', sub: '8 séries : une seule réponse ne colle pas', xp: 8 },
   mise: { name: 'Mise en équation', sub: '8 problèmes écrits à traduire en équation, sans calculer', xp: 10 },
+  methode: { name: 'Quelle méthode ?', sub: '10 énoncés : reconnais l’outil à utiliser, sans calculer', xp: 8 },
 };
+const dueTxt = d => { const n = daysUntil(d); return n <= 0 ? 'aujourd’hui' : n === 1 ? 'demain' : `dans ${n} jours`; };
+const dateFr = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 const starRow = n => `<span class="stars" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${ICON.star}</i>`).join('')}</span>`;
 // Typographie française : espace insécable avant % € ? ! : ; », après «, et entre un nombre et son unité (60 km/h, 30 min, 25 cm²), pour qu'aucun signe ne se retrouve seul en début de ligne.
 const nb = t => String(t ?? '').replace(/ ([%€?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (km\/h|m\/s|L\/min|km|cm²|cm³|cm|dm³|m²|m³|mL|cL|dL|min|h|ans|g|L|m|jours|pièces|pages)(?![\wà-ÿ])/g, '$1\u00a0$2');
@@ -31,7 +37,7 @@ function badges() { newBadges(IDS).forEach(n => toast(`<b>Trophée débloqué</b
 /* ---------- Barre du haut ---------- */
 function topbar() {
   const L = level(S.xp), st = streak(), h = location.hash.slice(1) || 'accueil';
-  const nav = [['accueil', 'Parcours'], ['revision', 'Révision'], ['trophees', 'Trophées'], ['reglages', 'Réglages']];
+  const nav = [['accueil', 'Parcours'], ['revision', 'Révision'], ['test', 'Test'], ['progres', 'Progrès'], ['reglages', 'Réglages']];
   $('#tb').innerHTML = `<a class="brand" href="#accueil"><span class="flag" aria-hidden="true"></span><span>Circuit <b>TAGE MAGE</b></span></a>
   <nav aria-label="Navigation">${nav.map(([k, l]) => `<a href="#${k}" ${h === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
   <div class="pills"><span class="pill fl" title="Jours d’affilée">${ICON.flame}${st}</span><span class="pill lv" title="${g(S.xp)} XP">Niv. ${L}</span></div>`;
@@ -47,14 +53,26 @@ function home() {
     <div class="hc stk"><div class="fl">${ICON.flame}<span class="hbig">${st}</span></div><p class="sm">jour${st > 1 ? 's' : ''} d’affilée${st ? '' : ' : lance une session aujourd’hui'}</p><div class="week">${last7().map(d => `<span class="${S.days.includes(d.k) ? 'on' : ''} ${d.k === today() ? 'td' : ''}" title="${d.l}">${d.l.slice(0, 2)}</span>`).join('')}</div></div>
     <div class="hc defi"><p class="sm">Défi du jour</p><h2>10 questions mélangées, tous chapitres</h2><p class="sm">${done ? 'Défi fait aujourd’hui. Tu peux rejouer, XP normaux.' : 'XP doublés sur ta première partie du jour.'}</p><button class="btn y" data-go="defi">${done ? 'Rejouer le défi' : 'Lancer le défi'}</button></div>
   </div></section>
+  ${smartBand()}
   <section class="band revcta"><div class="wrap"><div class="ctabox"><div><h2>Tu reprends après une pause ?</h2><p class="mut">Révision express : l’essentiel et les pièges de tous les chapitres sur une seule page, puis un quiz de 20 questions qui les fait tous tourner.</p></div><div class="row"><a class="btn k" href="#revision">Ouvrir la révision</a><button class="btn y" data-go="mix">Quiz de révision</button></div></div></div></section>
   <section class="band"><div class="wrap">
     <div class="sh"><h2>Ton parcours</h2><p class="mut">Dans l’ordre du programme AST Prep. Lis le cours, puis joue jusqu’aux 3 étoiles (10/10 au quiz).</p></div>
     ${errs ? `<div class="revc"><div><b>${errs} type${errs > 1 ? 's' : ''} de questions à revoir</b><p class="sm mut">Tes erreurs reviennent ici jusqu’à ce que tu y répondes juste.</p></div><button class="btn k" data-go="rev">Réviser mes erreurs</button></div>` : ''}
     <ol class="track">${CHAPTERS.map(chapRow).join('')}</ol>
   </div></section>
-  <section class="band alt"><div class="wrap"><div class="sh row2"><h2>Trophées</h2><a href="#trophees">${got.length} / ${BADGES.length} · tout voir</a></div>
+  <section class="band alt"><div class="wrap"><div class="sh row2"><h2>Trophées</h2><a href="#progres">${got.length} / ${BADGES.length} · tout voir</a></div>
     <div class="bdg">${BADGES.slice(0, 8).map(badge).join('')}</div></div></section>`;
+}
+function smartBand() {
+  const due = dueList().filter(id => CH[id]), nx = nextDue(), last = S.tests[S.tests.length - 1];
+  const dueBox = due.length ? `<h2>À revoir aujourd’hui</h2><p class="sm">${due.length} chapitre${due.length > 1 ? 's' : ''} arrivé${due.length > 1 ? 's' : ''} à échéance : c’est le bon moment pour les ancrer.</p><div class="chips">${due.slice(0, 6).map(id => `<span class="chip">${CH[id].short} · ${CH[id].title}</span>`).join('')}${due.length > 6 ? `<span class="chip">+ ${due.length - 6}</span>` : ''}</div><button class="btn y" data-go="srs">Lancer la révision du jour</button>`
+    : nx ? `<h2>Rien à revoir aujourd’hui</h2><p class="sm">Prochain rappel ${dueTxt(nx)} (${dateFr(nx)}). Profite-en pour avancer dans le parcours.</p>`
+      : `<h2>Révision espacée</h2><p class="sm">Dès ta première partie, chaque chapitre joué revient au bon moment : 1, 3, 7, 14, 30 puis 60 jours si tu le réussis, le lendemain si tu le rates.</p>`;
+  return `<section class="band smart"><div class="wrap sg">
+    <div class="card pad due ${due.length ? 'hot' : ''}">${dueBox}</div>
+    <div class="card pad"><h2>Quelle méthode ?</h2><p class="sm mut">Lis l’énoncé, choisis l’outil, sans calculer. Le réflexe qui fait gagner du temps le jour J.</p><button class="btn k" data-go="meth">10 énoncés mélangés</button></div>
+    <div class="card pad"><h2>Test chronométré</h2><p class="sm mut">15 questions en 20 minutes, comme un sous-test.${last ? ` Dernier : ${last.ok}/${last.n} le ${dateFr(last.d)}.` : ''}</p><a class="btn k" href="#test">Préparer un test</a></div>
+  </div></section>`;
 }
 function chapRow(c) {
   const st = stars(c.id), m = mastery(c.id);
@@ -71,7 +89,7 @@ function chapter(c, tab) {
   const m = mastery(c.id), e = errList(c.id).length;
   app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back" href="#accueil">← Parcours</a>
     <p class="sm">${c.label} · ${c.tag}</p><h1>${c.title}</h1><p class="lead">${c.intro}</p>
-    <div class="chs">${starRow(stars(c.id))}<span>${m === null ? 'Pas encore joué' : `Maîtrise ${m} %`}</span>${e ? `<span>${e} erreur${e > 1 ? 's' : ''} à revoir</span>` : ''}</div>
+    <div class="chs">${starRow(stars(c.id))}<span>${m === null ? 'Pas encore joué' : `Maîtrise ${m} %`}</span>${e ? `<span>${e} erreur${e > 1 ? 's' : ''} à revoir</span>` : ''}${S.srs[c.id] ? `<span>Prochaine révision : ${dueTxt(S.srs[c.id].due)}</span>` : ''}</div>
     <div class="tabs" role="tablist"><a role="tab" href="#${c.id}" aria-selected="${tab !== 'jeux'}">Cours</a><a role="tab" href="#${c.id}-jeux" aria-selected="${tab === 'jeux'}">Jeux</a></div></div></section>
   <section class="band"><div class="wrap">${tab === 'jeux' ? gamesGrid(c) : lesson(c)}</div></section>`);
 }
@@ -88,7 +106,7 @@ function lesson(c) {
   <div class="row">${S.read[c.id] ? '' : `<button class="btn" data-read="${c.id}">J’ai lu ce cours · +20 XP</button>`}<a class="btn k" href="#${c.id}-jeux">Passer aux jeux</a></div></div></div>`;
 }
 function gamesGrid(c) {
-  const list = Object.entries(GAMES).filter(([k]) => (k !== 'intrus' || c.intrus) && (k !== 'mise' || c.mise) && (k !== 'paires' || !c.noPairs));
+  const list = Object.entries(GAMES).filter(([k]) => (k !== 'intrus' || c.intrus) && (k !== 'mise' || c.mise) && (k !== 'paires' || !c.noPairs) && (k !== 'methode' || methodsOf(c.id).length > 1));
   const rec = k => { const v = S.best[c.id + ':' + k]; if (v == null) return 'Pas encore joué'; return k === 'quiz' ? `Meilleur : ${v} %` : k === 'paires' ? `Record : ${mmss(v)}` : `Record : ${v}`; };
   const e = errList(c.id).length;
   return `<div class="games">${list.map(([k, gm]) => `<button class="game card" data-game="${k}" data-ch="${c.id}"><span class="gn">${gm.name}</span><span class="mut">${gm.sub}</span><span class="sm grec">${rec(k)}</span></button>`).join('')}
@@ -100,6 +118,7 @@ let R = null, tick = null, tmo = null;
 function stopRun() { clearInterval(tick); clearTimeout(tmo); R = null; }
 function wkey(c) { const w = c.w || {}, ks = Object.keys(c.gens), tot = ks.reduce((s, k) => s + (w[k] || 1), 0); let r = Math.random() * tot; for (const k of ks) { r -= w[k] || 1; if (r < 0) return k; } return ks[0]; }
 function mkItem(c, k) {
+  if (k === 'methode') return methodsOf(c.id).length ? methodItem(c.id) : methodItem();
   if (k === 'intrus' || k === 'mise') { if (!c[k]) k = null; else return { ...c[k](), ch: c.id, gk: k }; }
   if (!k || !c.gens[k]) k = wkey(c);
   const it = c.gens[k](); return { ...it, ch: c.id, gk: k, s: it.s ?? it.a };
@@ -107,21 +126,25 @@ function mkItem(c, k) {
 function genItem() {
   const s = R.src;
   if (s.kind === 'rev') { const e = errList(s.only); if (e.length) { const tot = e.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot, id = e[0][0]; for (const [k, n] of e) { r -= n; if (r < 0) { id = k; break; } } const i = id.indexOf(':'), c = CH[id.slice(0, i)]; if (c) return mkItem(c, id.slice(i + 1)); } }
+  if (R.game === 'methode') return methodItem(s.kind === 'chap' ? s.id : null);
+  if (s.kind === 'srs') { if (!R.rot) { R.rot = shuf(dueList().filter(id => CH[id])); R.gi = 0; } const id = R.rot[R.gi++ % R.rot.length], e = errList(id); return e.length && Math.random() < 0.5 ? mkItem(CH[id], rnd(e)[0].split(':')[1]) : mkItem(CH[id]); }
   if (s.kind === 'mix' && !R.rot) { R.rot = shuf(CHAPTERS); R.gi = 0; }
   const c = s.kind === 'chap' ? CH[s.id] : s.kind === 'mix' ? R.rot[R.gi++ % R.rot.length] : rnd(CHAPTERS);
   return R.game === 'intrus' || R.game === 'mise' ? mkItem(c, R.game) : mkItem(c);
 }
 function uniqueItems(n) { const out = []; for (let i = 0; i < n; i++) { let it, t = 0; do it = genItem(); while (out.some(o => o.q === it.q) && ++t < 8); out.push(it); } return out; }
-function title() { return R.src.kind === 'defi' ? 'Défi du jour' : R.src.kind === 'mix' ? 'Révision express' : R.src.kind === 'rev' ? 'Révision des erreurs' : R.src.n ? `${CH[R.src.id].title} · ${R.src.n} questions` : `${CH[R.src.id].title} · ${GAMES[R.game].name}`; }
+function title() { return R.src.kind === 'meth' ? 'Quelle méthode ? · tous chapitres' : R.src.kind === 'srs' ? 'Révision du jour' : R.src.kind === 'test' ? 'Test chronométré · 15 questions' : R.src.kind === 'defi' ? 'Défi du jour' : R.src.kind === 'mix' ? 'Révision express' : R.src.kind === 'rev' ? 'Révision des erreurs' : R.src.n ? `${CH[R.src.id].title} · ${R.src.n} questions` : `${CH[R.src.id].title} · ${GAMES[R.game].name}`; }
 function start(src, game) {
   stopRun();
   if (src.kind === 'rev' && !errList(src.only).length) { toast('Aucune erreur à revoir pour l’instant.'); return; }
+  if (src.kind === 'srs' && !dueList().some(id => CH[id])) { toast('Rien à revoir aujourd’hui.'); return; }
   R = { src, game, i: 0, res: [], t0: Date.now(), ans: false, items: [] };
   app.innerHTML = `<section class="band play"><div class="wrap pw"><div class="ptop"><button class="lnk" data-quit>← Quitter</button><span>${title()}</span></div><div class="stage" id="stage" aria-live="polite"></div></div></section>`;
   window.scrollTo(0, 0);
   if (game === 'paires') return startPairs();
+  if (game === 'test') return startTest();
   if (game === 'chrono' || game === 'vf') R.end = Date.now() + (game === 'vf' ? 45000 : 60000);
-  else R.items = uniqueItems(game === 'intrus' || game === 'mise' ? 8 : src.kind === 'rev' ? Math.min(10, Math.max(5, errList(src.only).length * 2)) : src.kind === 'mix' ? 20 : src.n || 10);
+  else R.items = uniqueItems(game === 'intrus' || game === 'mise' ? 8 : src.kind === 'rev' ? Math.min(10, Math.max(5, errList(src.only).length * 2)) : src.kind === 'srs' ? Math.min(20, Math.max(8, dueList().length * 4)) : src.kind === 'mix' ? 20 : src.n || 10);
   tick = setInterval(clock, 200);
   game === 'vf' ? askVF() : ask();
 }
@@ -151,11 +174,13 @@ function respond(val) {
   if (R.ans) return next();
   if ((it.t === 'num' || it.t === 'let') && String(val).trim() === '') return;
   const ok = check(it, val); R.ans = true;
-  R.res.push({ it, ok, val, dt: Date.now() - R.tq }); answer(it.ch, it.gk, ok); save();
+  const dt = Date.now() - R.tq; R.res.push({ it, ok, val, dt }); answer(it.ch, it.gk, ok);
+  if (R.game === 'quiz' || R.game === 'chrono') spdRec(it.ch, dt, ok);   // vitesse de calcul (pas la lecture des jeux de méthode)
+  save();
   const inp = $('#in'); if (inp) { inp.classList.add(ok ? 'ok' : 'ko'); inp.readOnly = true; $('#go').textContent = 'Suivant'; }
   document.querySelectorAll('[data-yn]').forEach(b => { if ((b.dataset.yn === '1') === val) b.classList.add(ok ? 'ok' : 'ko'); else if (!ok && (b.dataset.yn === '1') === it.v) b.classList.add('ok'); });
   document.querySelectorAll('[data-qc]').forEach(b => { const c = it.c[+b.dataset.qc]; if (c === it.v) b.classList.add('ok'); else if (c === val) b.classList.add('ko'); });
-  const xp = R.src.kind === 'chap' ? GAMES[R.game].xp : 10;
+  const xp = R.src.kind === 'chap' || R.game === 'methode' ? GAMES[R.game].xp : 10;
   $('#fb').innerHTML = nb(ok ? `<span class="ok">Juste</span> <span class="xpf">+${xp} XP</span>` : `<span class="ko">Faux.</span> Réponse : <b>${it.a}</b>. ${it.x || ''}${R.game === 'chrono' ? '' : '<br><button class="btn k" data-nx>Suivant</button>'}`);
   if (ok || R.game === 'chrono') tmo = setTimeout(next, ok ? (R.game === 'chrono' ? 250 : 550) : 1800);
 }
@@ -169,6 +194,9 @@ function clock() {
   if (R.end) { const left = Math.max(0, R.end - Date.now()), tot = R.game === 'vf' ? 45000 : 60000; if (c) c.textContent = Math.ceil(left / 1000) + ' s'; const b = $('#bar'); if (b) b.style.width = (left / tot * 100) + '%'; if (!left) finish(); }
   else if (c) c.textContent = mmss(Date.now() - R.t0);
 }
+
+// Révision espacée : chaque chapitre touché par la partie est replanifié selon son taux de réussite.
+function srsFrom(res) { const by = {}; for (const r of res) { const ch = r.it.ch; if (!CH[ch] || CH[ch].bonus) continue; (by[ch] = by[ch] || [0, 0])[1]++; if (r.ok) by[ch][0]++; } for (const [ch, [o, n]] of Object.entries(by)) srsUpdate(ch, o, n); }
 
 /* Vrai ou faux */
 function askVF() {
@@ -216,6 +244,65 @@ function pickPair(side, i) {
   if (i === l) drawPairs();
 }
 
+/* Test chronométré : 15 questions à 5 choix en 20 minutes, sans correction avant la fin. */
+function testPool() { const played = CORE.filter(c => S.chap[c.id]); return R.src.pool === 'played' && played.length >= 3 ? played : CORE; }
+function startTest() {
+  const pool = shuf(testPool()), out = []; let k = 0, t = 0;
+  while (out.length < TEST_N && t++ < 400) { const c = pool[k++ % pool.length], it = toTest(mkItem(c)); if (it && !out.some(o => o.q === it.q)) out.push(it); }
+  R.items = out; R.sel = out.map(() => null); R.spent = out.map(() => 0); R.end = R.t0 + TEST_MS; R.tq = Date.now();
+  tick = setInterval(testClock, 250); drawTest();
+}
+function leaveQ() { R.spent[R.i] += Date.now() - R.tq; R.tq = Date.now(); }
+function drawTest() {
+  const it = R.items[R.i], L = 'ABCDE', nAns = R.sel.filter(x => x !== null).length;
+  $('#stage').innerHTML = nb(`<div class="top"><span>Question ${R.i + 1} / ${R.items.length} · ${nAns} répondue${nAns > 1 ? 's' : ''}</span><span class="clock" id="clock"></span></div>
+  <div class="bar"><b id="bar"></b></div>
+  <div class="tnav" aria-label="Aller à la question">${R.items.map((_, j) => `<button data-tq="${j}" class="${R.sel[j] !== null ? 'done' : ''} ${j === R.i ? 'cur' : ''}" aria-label="Question ${j + 1}${R.sel[j] !== null ? ', répondue' : ''}">${j + 1}</button>`).join('')}</div>
+  <div class="read"><div class="q${qsize(it.q)}">${it.q}</div></div>
+  <div class="qcm">${it.c.map((c, j) => `<button data-tc="${j}" class="${R.sel[R.i] === c ? 'sel' : ''}"><b>${L[j]}</b><span>${c}</span></button>`).join('')}</div>
+  <div class="row tbtn"><button class="btn" data-tmv="-1" ${R.i ? '' : 'disabled'}>← Précédente</button><button class="btn k" data-tmv="1">${R.sel[R.i] === null ? 'Passer' : 'Suivante'} →</button><button class="btn" data-tend>Terminer le test</button></div><div id="tconf"></div>
+  <p class="hint kbd">Touches A à E pour choisir, flèches ← → pour naviguer</p>`);
+  testClock();
+}
+function testClock() {
+  if (!R || R.done || R.game !== 'test') return; const left = Math.max(0, R.end - Date.now()), c = $('#clock'), b = $('#bar');
+  if (c) { c.textContent = mmss(left); c.classList.toggle('late', left < 120000); } if (b) b.style.width = (left / TEST_MS * 100) + '%';
+  if (!left) finishTest();
+}
+function testMove(to) { if (R.done) return; leaveQ(); R.i = Math.max(0, Math.min(R.items.length - 1, to)); drawTest(); }
+function testPick(j) {
+  if (R.done) return; const it = R.items[R.i]; R.sel[R.i] = it.c[j];
+  document.querySelectorAll('[data-tc]').forEach(b => b.classList.toggle('sel', +b.dataset.tc === j));
+  clearTimeout(tmo); tmo = setTimeout(() => { if (!R || R.done) return; const nx = R.sel.findIndex((x, k) => x === null && k > R.i); testMove(nx >= 0 ? nx : R.i + 1 < R.items.length ? R.i + 1 : R.i); }, 280);
+}
+function askEnd() {
+  const blank = R.sel.filter(x => x === null).length;
+  if (!blank) return finishTest();
+  $('#tconf').innerHTML = `<div class="tconf"><p><b>${blank} question${blank > 1 ? 's' : ''} sans réponse.</b> Selon le site officiel, une mauvaise réponse n’est pas pénalisée : coche quand même au moindre doute.</p><div class="row l"><button class="btn k" data-tblank>Aller à la première question vide</button><button class="btn" data-tfin>Terminer quand même</button></div></div>`;
+}
+function finishTest() {
+  if (!R || R.done) return; leaveQ(); R.done = true; clearInterval(tick); clearTimeout(tmo);
+  const n = R.items.length, dur = Math.min(Date.now() - R.t0, TEST_MS);
+  R.res = R.items.map((it, j) => ({ it, val: R.sel[j], ok: R.sel[j] === it.v, blank: R.sel[j] === null, dt: R.spent[j] }));
+  for (const r of R.res) if (!r.blank) { answer(r.it.ch, r.it.gk, r.ok); spdRec(r.it.ch, r.dt, r.ok); }
+  srsFrom(R.res.filter(r => !r.blank));
+  const ok = R.res.filter(r => r.ok).length, blank = R.res.filter(r => r.blank).length, wrong = n - ok - blank, avg = dur / 1000 / n;
+  const prev = S.tests.length ? Math.max(...S.tests.map(x => x.ok)) : null;
+  S.tests.push({ d: today(), ok, n, blank, dur: Math.round(dur / 1000), pool: R.src.pool }); if (S.tests.length > 30) S.tests.shift();
+  const xp = ok * 10 + (ok === n ? 50 : 0); S.sessions++; markDay(); addXp(xp); badges(); save(); topbar();
+  const slow = [...R.res].sort((a, b) => b.dt - a.dt).slice(0, 3).filter(r => r.dt > 0);
+  const vd = blank ? `Tu as laissé ${blank} question${blank > 1 ? 's' : ''} vide${blank > 1 ? 's' : ''}. Avec la règle officielle actuelle (pas de pénalité), mieux vaut toujours cocher : une réponse au hasard a 1 chance sur 5 d’être juste.`
+    : ok >= 12 ? 'Très solide sous chrono. Vise maintenant le 15/15 en moins de 15 minutes.' : ok >= 9 ? 'Correct sous pression. Regarde les questions où tu as passé le plus de temps : c’est là que se joue le score.' : 'Le chrono fait mal : refais les chapitres concernés en quiz, puis retente un test dans quelques jours.';
+  R.bilan = `Bilan test chronométré Circuit TAGE MAGE · ${new Date().toLocaleDateString('fr-FR')}\nScore : ${ok}/${n} · ${wrong} faux · ${blank} sans réponse · ${mmss(dur)} (${fr(+avg.toFixed(0))} s par question)\n` + R.res.filter(r => !r.ok).map(r => `- [${CH[r.it.ch].title}] ${r.it.q.replace(/<[^>]+>/g, '')} : ${r.blank ? 'sans réponse' : 'répondu ' + String(r.val).replace(/<[^>]+>/g, '')}, attendu ${String(r.it.a).replace(/<[^>]+>/g, '')} (${Math.round(r.dt / 1000)} s)`).join('\n');
+  $('#stage').innerHTML = nb(`<div class="sum"><div class="finish" aria-hidden="true"></div>
+  <div class="sumhead"><div class="big">${ok}<small>/${n}</small></div><div><p class="xpg">+${xp} XP</p><p class="mut">${wrong} faux · ${blank} sans réponse · ${mmss(dur)} au total, ${fr(+avg.toFixed(0))} s par question (repère examen : 80 s)</p>${prev != null && ok > prev ? `<p class="rec">Nouveau meilleur test (avant : ${prev}/${n})</p>` : ''}</div></div>
+  <p class="verdict">${vd}</p>
+  <p class="sm mut">Les questions viennent de tes chapitres : elles sont souvent plus courtes que celles du vrai test. Ce score mesure ta régularité sous chrono, ce n’est pas une prédiction de score TAGE MAGE.</p>
+  ${slow.length ? `<h3>Là où tu as passé le plus de temps</h3><ul class="errl">${slow.map(r => `<li><span class="eq">${r.it.q}</span><span>${Math.round(r.dt / 1000)} s · ${r.ok ? 'juste' : r.blank ? 'sans réponse' : 'faux'} · ${CH[r.it.ch].title}</span></li>`).join('')}</ul>` : ''}
+  <h3>Correction</h3><ul class="errl">${R.res.map((r, j) => `<li><span class="eq">${j + 1}. ${r.it.q}</span><span>${r.ok ? '<b class="okt">Juste</b>' : r.blank ? 'Sans réponse' : 'Ta réponse : ' + esc(String(r.val).replace(/<[^>]+>/g, ''))} · attendu : <b>${r.it.a}</b> · ${Math.round(r.dt / 1000)} s</span>${!r.ok && r.it.x ? `<small>${r.it.x}</small>` : ''}</li>`).join('')}</ul>
+  <div class="row"><a class="btn k" href="#test">Nouveau test</a>${ok < n ? '<button class="btn" data-act="redo">Revoir mes erreurs</button>' : ''}<a class="btn" href="#progres">Voir mes progrès</a><button class="btn" data-act="copy">Copier le bilan</button></div><p class="hint" id="cpm"></p></div>`);
+}
+
 /* Fin de partie */
 function verdict(pct, avg, n) {
   if (!n) return 'Aucune réponse : relance quand tu es prêt.';
@@ -229,8 +316,9 @@ function finish() {
   const n = R.res.length, ok = R.res.filter(r => r.ok).length, pct = n ? Math.round(ok / n * 100) : 0, dur = Date.now() - R.t0;
   const timedRes = R.res.filter(r => r.dt), avg = timedRes.length ? timedRes.reduce((s, r) => s + r.dt, 0) / timedRes.length / 1000 : 0;
   const key = (R.src.kind === 'chap' ? R.src.id : R.src.kind) + ':' + R.game + (R.src.n ? R.src.n : ''), prev = S.best[key];
-  let xp = ok * (R.src.kind === 'chap' ? GAMES[R.game].xp : 10), rec = '';
-  if (R.game === 'quiz' || R.game === 'intrus' || R.game === 'mise') { if (n && ok === n) { xp += 30; if (R.game === 'quiz' && !R.src.n && R.src.kind !== 'mix') S.perfect++; } if (prev == null || pct > prev) { S.best[key] = pct; if (prev != null) rec = `Nouveau meilleur score (avant : ${prev} %)`; } }
+  let xp = ok * (R.src.kind === 'chap' || R.game === 'methode' ? GAMES[R.game].xp : 10), rec = '';
+  if (R.game !== 'methode') srsFrom(R.res);
+  if (R.game === 'quiz' || R.game === 'intrus' || R.game === 'mise' || R.game === 'methode') { if (n && ok === n) { xp += 30; if (R.game === 'quiz' && !R.src.n && R.src.kind !== 'mix') S.perfect++; } if (prev == null || pct > prev) { S.best[key] = pct; if (prev != null) rec = `Nouveau meilleur score (avant : ${prev} %)`; } }
   else if (R.game === 'paires') { if (!R.miss) xp += 10; if (!R.miss && dur < 30000) S.pairsFast++; if (prev == null || dur < prev) { S.best[key] = dur; if (prev != null) rec = `Nouveau record (avant : ${mmss(prev)})`; } }
   else if (prev == null || ok > prev) { S.best[key] = ok; if (prev != null) rec = `Nouveau record (avant : ${prev})`; else if (ok) rec = 'Premier record enregistré'; }
   if (R.src.kind === 'defi' && S.defi !== today()) { xp *= 2; S.defi = today(); if (pct >= 70) S.defis++; rec = (rec ? rec + ' · ' : '') + 'XP doublés (défi du jour)'; }
@@ -261,11 +349,35 @@ function revision() {
     ${c.pieges?.length ? `<div class="pie"><b>Pièges</b><ul>${c.pieges.map(p => `<li>${p}</li>`).join('')}</ul></div>` : ''}
     <div class="row l noprint"><button class="btn k sm" data-q5="${c.id}">5 questions</button><a class="btn sm" href="#${c.id}">Cours complet</a></div></article>`).join('')}</div></section>`);
 }
-function trophies() {
+function testPage() {
+  const played = CORE.filter(c => S.chap[c.id]).length, hist = S.tests.slice(-10).reverse();
+  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back" href="#accueil">← Parcours</a><h1>Test chronométré</h1>
+  <p class="lead">Le format d’un sous-test du TAGE MAGE : 15 questions à choix multiple en 20 minutes, soit 80 secondes par question en moyenne. Pas de correction avant la fin.</p></div></section>
+  <section class="band"><div class="wrap narrow">
+   <div class="card pad"><h2>Les règles</h2><ul class="rl">
+    <li>Tu peux passer une question et y revenir : la grille de numéros te montre ce qui reste.</li>
+    <li>Tu peux changer de réponse tant que le temps n’est pas écoulé.</li>
+    <li><b>Mauvaise réponse = 0 point, pas de retrait.</b> C’est la règle indiquée aujourd’hui par le site officiel du TAGE MAGE (page « Comprendre son score »), qui remplace l’ancien barème « + 4 / − 1 » encore cité dans les manuels. Donc : ne laisse jamais une case vide.</li>
+    <li>Le score affiché est ton nombre de bonnes réponses sur 15. Le site officiel ne publie pas le barème par question, donc pas de note sur 600 inventée ici.</li></ul>
+    <div class="row l"><button class="btn y" data-test="all">Tout le programme</button>${played >= 3 ? `<button class="btn k" data-test="played">Seulement mes ${played} chapitres travaillés</button>` : ''}</div></div>
+   <div class="card pad"><h2>Mes tests</h2>${hist.length ? `<ul class="thist">${hist.map(t => `<li><span>${dateFr(t.d)}</span><span class="tbar"><i style="width:${t.ok / t.n * 100}%"></i></span><b>${t.ok}/${t.n}</b><span class="sm mut">${t.blank ? t.blank + ' vide' + (t.blank > 1 ? 's' : '') + ' · ' : ''}${mmss(t.dur * 1000)}</span></li>`).join('')}</ul>` : '<p class="mut">Aucun test pour l’instant. Le premier te donnera ton point de départ.</p>'}</div>
+  </div></section>`);
+}
+function progressPage() {
   const n = S.stats.n, p = n ? Math.round(S.stats.ok / n * 100) : 0;
-  app.innerHTML = `<section class="band chd"><div class="wrap"><h1>Trophées</h1><p class="lead">${Object.keys(S.badges).length} sur ${BADGES.length} débloqués.</p></div></section>
-  <section class="band"><div class="wrap"><div class="kpis">${[[g(S.xp), 'XP au total'], [g(S.stats.ok), 'bonnes réponses'], [n ? p + ' %' : '—', 'de réussite'], [S.maxStreak || 0, 'meilleure série (jours)'], [S.sessions, 'sessions terminées']].map(([v, l]) => `<div class="card kpi"><b>${v}</b><span class="sm mut">${l}</span></div>`).join('')}</div>
-  <div class="bdg all">${BADGES.map(badge).join('')}</div></div></section>`;
+  const rows = CORE.map(c => ({ c, sp: speed(c.id) })).filter(r => r.sp), maxT = Math.max(30, ...rows.map(r => r.sp.med));
+  const prio = rows.filter(r => r.sp.n >= 5).map(r => ({ ...r, k: r.sp.med * (1.3 - r.sp.pct / 100) })).sort((a, b) => b.k - a.k).slice(0, 3);
+  const sched = CORE.filter(c => S.srs[c.id]).sort((a, b) => S.srs[a.id].due < S.srs[b.id].due ? -1 : 1);
+  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><h1>Progrès</h1><p class="lead">Ta vitesse, ta réussite et ton planning de révision, chapitre par chapitre.</p></div></section>
+  <section class="band"><div class="wrap"><div class="kpis">${[[g(S.xp), 'XP au total'], [g(S.stats.ok), 'bonnes réponses'], [n ? p + ' %' : '—', 'de réussite'], [S.maxStreak || 0, 'meilleure série (jours)'], [S.tests.length ? Math.max(...S.tests.map(t => t.ok)) + '/15' : '—', 'meilleur test chronométré']].map(([v, l]) => `<div class="card kpi"><b>${v}</b><span class="sm mut">${l}</span></div>`).join('')}</div>
+  <div class="card pad"><h2>Tableau de vitesse</h2><p class="sm mut">Temps médian sur tes 40 dernières réponses par chapitre (quiz, contre-la-montre et tests). Repère examen : 80 s par question, mais les questions du site sont plus courtes : sur les automatismes, vise moins de 15 s.</p>
+   ${rows.length ? `${prio.length ? `<p class="prio"><b>Priorités</b> (lent et fragile) : ${prio.map(r => `<a href="#${r.c.id}-jeux">${r.c.title}</a>`).join(', ')}.</p>` : ''}
+   <div class="spd" role="table"><div class="sr sh" role="row"><span role="columnheader">Chapitre</span><span role="columnheader">Temps médian</span><span role="columnheader">Réussite</span></div>${rows.map(({ c, sp }) => `<div class="sr" role="row"><span role="cell"><b>${c.short}</b> ${c.title}</span><span role="cell" class="sb"><i style="width:${sp.med / maxT * 100}%"></i><em>${fr(sp.med)} s</em></span><span role="cell" class="${sp.pct < 60 ? 'kot' : sp.pct < 80 ? 'mid' : 'okt'}">${sp.pct} %<small> · ${sp.n} rép.</small></span></div>`).join('')}</div>`
+    : '<p class="mut">Joue un quiz ou un contre-la-montre : ton temps de réponse s’enregistre automatiquement.</p>'}</div>
+  <div class="card pad"><h2>Planning de révision</h2><p class="sm mut">Chaque chapitre réussi (80 % ou plus) revient après 1, 3, 7, 14, 30 puis 60 jours. En dessous de 60 %, il revient le lendemain.</p>
+   ${sched.length ? `<div class="spd">${sched.map(c => { const r = S.srs[c.id]; return `<div class="sr s2"><span><b>${c.short}</b> ${c.title}</span><span>${dueTxt(r.due)}</span><span class="sm mut">palier ${r.lvl + 1} / ${GAPS.length}</span></div>`; }).join('')}</div>` : '<p class="mut">Le planning se remplit au fil de tes parties.</p>'}</div>
+  <div class="sh row2"><h2>Trophées</h2><span class="mut">${Object.keys(S.badges).length} sur ${BADGES.length} débloqués</span></div>
+  <div class="bdg all">${BADGES.map(badge).join('')}</div></div></section>`);
 }
 function settings() {
   const seg = (k, vals, lab) => `<div class="set"><p><b>${lab}</b></p><div class="seg">${vals.map(v => `<button data-set="${k}" data-v="${v}" aria-pressed="${S.set[k] === v}">1 → ${v}</button>`).join('')}</div></div>`;
@@ -283,7 +395,8 @@ function route() {
   stopRun(); topbar();
   const h = decodeURIComponent(location.hash.slice(1)) || 'accueil';
   if (h === 'revision') revision();
-  else if (h === 'trophees') trophies();
+  else if (h === 'trophees' || h === 'progres') progressPage();
+  else if (h === 'test') testPage();
   else if (h === 'reglages') settings();
   else { const tab = h.endsWith('-jeux') ? 'jeux' : 'cours', id = h.replace(/-jeux$/, ''); if (CH[id]) chapter(CH[id], tab); else home(); }
   window.scrollTo(0, 0);
@@ -299,6 +412,15 @@ document.addEventListener('click', e => {
   if (d.go === 'defi') return start({ kind: 'defi' }, 'quiz');
   if (d.go === 'rev') return start({ kind: 'rev', only: d.only }, 'quiz');
   if (d.go === 'mix') return start({ kind: 'mix' }, 'quiz');
+  if (d.go === 'srs') return start({ kind: 'srs' }, 'quiz');
+  if (d.go === 'meth') return start({ kind: 'meth' }, 'methode');
+  if (d.test) return start({ kind: 'test', pool: d.test }, 'test');
+  if (d.tq !== undefined && R && R.game === 'test') return testMove(+d.tq);
+  if (d.tc !== undefined && R && R.game === 'test') return testPick(+d.tc);
+  if (d.tmv !== undefined && R && R.game === 'test') return testMove(R.i + +d.tmv);
+  if (d.tend !== undefined && R && R.game === 'test') return askEnd();
+  if (d.tblank !== undefined && R && R.game === 'test') return testMove(R.sel.indexOf(null));
+  if (d.tfin !== undefined && R && R.game === 'test') return finishTest();
   if (d.q5) return start({ kind: 'chap', id: d.q5, n: 5 }, 'quiz');
   if (d.to) { const t = document.getElementById(d.to); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (d.print !== undefined) { try { window.print(); } catch (err) { toast('Impression indisponible ici : ouvre le site dans ton navigateur, puis Cmd + P.'); } return; }
@@ -314,7 +436,7 @@ document.addEventListener('click', e => {
   if (d.set) { S.set[d.set] = +d.v; save(); return settings(); }
   const a = d.act;
   if (a === 'again') return start(R.src, R.game);
-  if (a === 'redo') { const items = R.res.filter(r => !r.ok).map(r => mkItem(CH[r.it.ch], r.it.gk)); const src = R.src, g2 = R.game === 'vf' || R.game === 'chrono' ? 'quiz' : R.game; start(src, g2); if (R) { R.items = items.slice(0, 10); R.i = 0; ask(); } return; }
+  if (a === 'redo') { const items = R.res.filter(r => !r.ok).map(r => mkItem(CH[r.it.ch], r.it.gk)); const src = R.src.kind === 'test' ? { kind: 'mix' } : R.src, g2 = R.game === 'vf' || R.game === 'chrono' || R.game === 'test' ? 'quiz' : R.game; start(src, g2); if (R) { R.items = items.slice(0, 10); R.i = 0; ask(); } return; }
   if (a === 'copy' || a === 'cpexp') { const t = a === 'copy' ? R.bilan : $('#exp').value, m = a === 'copy' ? $('#cpm') : $('#impm'); try { navigator.clipboard.writeText(t).then(() => { m.textContent = a === 'copy' ? 'Bilan copié : colle-le dans ta conversation avec Claude pour le suivi.' : 'Code copié.'; }, () => { m.textContent = 'Copie bloquée : sélectionne le texte à la main.'; }); } catch (err) { m.textContent = 'Copie bloquée : sélectionne le texte à la main.'; } return; }
   if (a === 'imp') { try { const data = JSON.parse(decodeURIComponent(escape(atob($('#imp').value.trim())))); if (typeof data.xp !== 'number') throw 0; replace(data); toast('Progression importée'); route(); } catch (err) { $('#impm').textContent = 'Code invalide : vérifie que tu l’as copié en entier.'; } return; }
   if (a === 'rst') { $('#rbox').innerHTML = '<p>Effacer XP, séries, records, erreurs et trophées ?</p><div class="row l"><button class="btn danger" data-act="rok">Oui, tout effacer</button><button class="btn" data-act="rno">Annuler</button></div>'; return; }
@@ -327,6 +449,7 @@ document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), inInput = e.target.id === 'in';
   if (R.game === 'vf') { if (!R.ans && (k === 'v' || k === 'arrowright')) { e.preventDefault(); respondVF(true); } else if (!R.ans && (k === 'f' || k === 'arrowleft')) { e.preventDefault(); respondVF(false); } return; }
   if (R.game === 'paires') return;
+  if (R.game === 'test') { const j = 'abcde'.indexOf(k); if (j >= 0 && j < R.items[R.i].c.length) { e.preventDefault(); testPick(j); } else if (k === 'arrowright') { e.preventDefault(); testMove(R.i + 1); } else if (k === 'arrowleft') { e.preventDefault(); testMove(R.i - 1); } return; }
   const it = R.items[R.i]; if (!it) return;
   if (!R.ans && it.t === 'yn' && (k === 'o' || k === 'n')) { e.preventDefault(); respond(k === 'o'); }
   else if (!R.ans && it.t === 'qcm' && !inInput) { const j = 'abcde'.indexOf(k) >= 0 ? 'abcde'.indexOf(k) : '12345'.indexOf(k); if (j >= 0 && j < it.c.length) { e.preventDefault(); respond(it.c[j]); } }

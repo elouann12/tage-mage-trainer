@@ -5,6 +5,9 @@ const BASE = () => ({
   xp: 0, days: [], read: {}, best: {}, chap: {}, err: {}, badges: {},
   stats: { ok: 0, n: 0, fixed: 0 }, set: { sq: 20, cu: 12 },
   sessions: 0, perfect: 0, defi: null, defis: 0, maxStreak: 0, pairsFast: 0,
+  // Ajouts (déc. 2026) : révision espacée, temps de réponse, tests chronométrés.
+  // Champs nouveaux avec valeur par défaut : une ancienne progression se charge sans perte.
+  srs: {}, spd: {}, tests: [],
 });
 function load() {
   const d = BASE();
@@ -19,6 +22,8 @@ export function reset() { replace({}); }
 // Dates locales (jamais toISOString : on veut le jour de l'utilisateur)
 const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 export const today = () => key(new Date());
+export const inDays = k => { const d = new Date(); d.setDate(d.getDate() + k); return key(d); };
+export const daysUntil = k => Math.round((new Date(k + 'T12:00') - new Date(today() + 'T12:00')) / 864e5);
 export function streak() {
   const set = new Set(S.days); const d = new Date(); let n = 0;
   if (!set.has(key(d))) { d.setDate(d.getDate() - 1); if (!set.has(key(d))) return 0; }
@@ -71,10 +76,38 @@ export const BADGES = [
   ['mille', 'Moteur rodé', '1 000 bonnes réponses', s => s.stats.ok >= 1000],
   ['mecano', 'Mécano', 'Corriger 20 erreurs', s => s.stats.fixed >= 20],
   ['defi7', 'Fidèle au défi', 'Réussir 7 défis du jour', s => s.defis >= 7],
+  ['test1', 'Grille de départ', 'Terminer un test chronométré', s => (s.tests || []).length >= 1],
+  ['test12', 'Sous pression', '12/15 ou plus à un test chronométré', s => (s.tests || []).some(t => t.ok >= 12)],
+  ['methode', 'Stratège', '10/10 à « Quelle méthode ? » (tous chapitres)', s => (s.best['meth:methode'] ?? 0) >= 100],
   ['podium', 'Podium', '3 étoiles sur 3 chapitres', (s, n, ids) => ids.filter(id => stars(id) === 3).length >= 3],
 ];
 export function newBadges(chapIds) {
   const got = [];
   for (const [id, name, , test] of BADGES) if (!S.badges[id] && test(S, chapIds.length, chapIds)) { S.badges[id] = today(); got.push(name); }
   return got;
+}
+
+// Révision espacée (système de Leitner) : un chapitre réussi revient de plus en plus tard,
+// un chapitre raté revient le lendemain. Intervalles en jours.
+export const GAPS = [1, 3, 7, 14, 30, 60];
+// ok / n : bonnes réponses du chapitre pendant la session qui vient de se terminer.
+export function srsUpdate(ch, ok, n) {
+  if (!n) return; const r = ok / n, t = today(), c = S.srs[ch];
+  if (!c) { S.srs[ch] = r >= 0.8 ? { lvl: 0, due: inDays(GAPS[0]) } : { lvl: 0, due: inDays(1) }; return; }
+  if (r >= 0.8 && n >= 2) { if (c.due <= t) { c.lvl = Math.min(c.lvl + 1, GAPS.length - 1); c.due = inDays(GAPS[c.lvl]); } }
+  else if (r < 0.6) { c.lvl = 0; c.due = inDays(1); }
+  else if (c.due <= t) c.due = inDays(1);
+}
+export const dueList = () => Object.entries(S.srs).filter(([, c]) => c.due <= today()).sort((a, b) => a[1].due < b[1].due ? -1 : 1).map(([k]) => k);
+export const nextDue = () => Object.values(S.srs).map(c => c.due).filter(d => d > today()).sort()[0] || null;
+
+// Temps de réponse : les 40 derniers par chapitre, en secondes (plafonnés à 180 s pour ignorer les pauses).
+export function spdRec(ch, ms, ok) {
+  if (!ms) return; const a = S.spd[ch] || (S.spd[ch] = []);
+  a.push([Math.min(180, Math.round(ms / 100) / 10), ok ? 1 : 0]); if (a.length > 40) a.shift();
+}
+export function speed(ch) {
+  const a = S.spd[ch]; if (!a || !a.length) return null;
+  const t = a.map(x => x[0]).sort((x, y) => x - y), m = t.length, med = m % 2 ? t[(m - 1) / 2] : (t[m / 2 - 1] + t[m / 2]) / 2;
+  return { med, n: m, pct: Math.round(a.reduce((s, x) => s + x[1], 0) / m * 100) };
 }
