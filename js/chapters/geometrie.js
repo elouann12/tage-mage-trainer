@@ -1,6 +1,23 @@
-import { rnd, ri, g, fr, shuf, problemSet } from '../lib.js';
+import { rnd, ri, g, fr, shuf, red, problemSet } from '../lib.js';
 
 const cm2 = x => `${g(x)} cm²`;
+const pi = k => k === 1 ? 'π' : `${fr(k)}π`;
+// Question à choix : bonne réponse + jusqu'à 3 leurres distincts.
+const qc = (q, ok, bad, x) => ({ q, t: 'qcm', c: shuf([ok, ...shuf([...new Set(bad)].filter(z => z !== ok)).slice(0, 3)]), v: ok, a: ok, x });
+const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]];
+const base = (a, b, c) => { const t = TRIPLES.find(t => a * t[2] === c * t[0] && b * t[2] === c * t[1]), m = c / t[2]; return m === 1 ? t.join('-') : `${t.join('-')} × ${m}`; };
+const triple = (max = 60) => { const c = rnd(TRIPLES.filter(t => t[2] <= max)), k = rnd([1, 2, 3, 4].filter(k => k * c[2] <= max)); return c.map(x => x * k); };
+
+// Petites figures du cours (couleurs reprises du thème clair/sombre).
+// Nombres séparés par des virgules : la typographie du site (espaces insécables) ne doit pas toucher aux coordonnées.
+const SVG = (body, h = 160) => `<svg class="fig" viewBox="0,0,300,${h}" aria-hidden="true">${body.replace(/(\d) (?=[\d-])/g, '$1,')}</svg>`;
+const FIG = {
+  thales: SVG('<path class="s" d="M150 12 L30 148 L270 148 Z"/><path class="s y" d="M96 73 L204 73"/><text x="144" y="9">A</text><text x="80" y="70">D</text><text x="210" y="70">E</text><text x="16" y="156">B</text><text x="276" y="156">C</text>', 162),
+  papillon: SVG('<path class="s" d="M30 20 L290 150 M110 20 L150 150"/><path class="s y" d="M30 20 L110 20 M150 150 L290 150"/><text x="18" y="16">A</text><text x="112" y="16">D</text><text x="106" y="74">E</text><text x="138" y="158">B</text><text x="282" y="140">C</text>', 162),
+  secteur: SVG('<circle class="s" cx="150" cy="82" r="68"/><path class="h" d="M150 82 L218 82 A68 68 0 0 0 173.3 18.1 Z"/><path class="s" d="M150 82 L218 82 M150 82 L173.3 18.1"/><text x="166" y="76">n°</text><text x="104" y="96">r</text><path class="s" d="M150 82 L102 130" stroke-dasharray="4 4"/>', 160),
+  imbrique: SVG('<rect class="h" x="80" y="10" width="140" height="140"/><circle class="k" cx="150" cy="80" r="70"/><rect class="s" x="80" y="10" width="140" height="140"/><text x="228" y="84">c</text>', 160),
+  triangles: SVG('<path class="s" d="M150 12 L30 148 L270 148 Z M150 12 L90 148 M150 12 L150 148 M150 12 L210 148"/><g fill="currentColor"><circle cx="30" cy="148" r="4"/><circle cx="90" cy="148" r="4"/><circle cx="150" cy="148" r="4"/><circle cx="210" cy="148" r="4"/><circle cx="270" cy="148" r="4"/></g>', 160),
+};
 
 const T = [
   () => { const l = ri(2, 20), e = ri(1, 15), L = l + e, Pm = 2 * (L + l);
@@ -19,26 +36,59 @@ const T = [
     return { txt: `Un aquarium (pavé droit) mesure ${L} cm sur ${l} cm à la base.`, def: `Avec x la hauteur d’eau (en cm) pour y mettre ${fr(V / 1000)} L :`, ask: `Quelle hauteur d’eau (en cm) pour ${fr(V / 1000)} litres ?`,
       eq: `${L} × ${l} × x = ${g(V)}`, traps: [`${L} × ${l} × x = ${fr(V / 1000)}`, `(${L} + ${l}) × x = ${g(V)}`, `2(${L} × ${l} + ${L}x + ${l}x) = ${g(V)}`], sol: h, unit: 'cm',
       steps: `${fr(V / 1000)} L = ${g(V)} cm³. x = ${g(V)} ÷ ${L * l} = ${h} cm.`, why: 'Volume du pavé = longueur × largeur × hauteur, et 1 L = 1 000 cm³ : on convertit avant d’écrire l’équation.' }; },
+  () => { const [a, b, c] = triple(40);
+    return { txt: `Une échelle de ${c} m est appuyée contre un mur vertical. Son pied est à ${a} m du mur.`, def: 'Avec h la hauteur (en m) où l’échelle touche le mur :', ask: 'À quelle hauteur l’échelle touche-t-elle le mur ?',
+      eq: `h² + ${a}² = ${c}²`, traps: [`h² = ${c}² + ${a}²`, `h + ${a} = ${c}`, `h² + ${c}² = ${a}²`], sol: b, unit: 'm',
+      steps: `h² = ${c * c} − ${a * a} = ${b * b}, donc h = ${b} m.`, why: 'Le mur, le sol et l’échelle forment un triangle rectangle : l’échelle est l’hypoténuse, en face de l’angle droit.' }; },
+  () => { const b = rnd([1, 1.5, 2]), o1 = rnd([1, 2, 3, 4]), k = ri(3, 9), o2 = o1 * k, h = b * k;
+    return { txt: `À la même heure, un bâton de ${fr(b)} m fait une ombre de ${o1} m et un arbre une ombre de ${o2} m.`, def: 'Avec h la hauteur de l’arbre (en m) :', ask: 'Quelle est la hauteur de l’arbre ?',
+      eq: `h ÷ ${o2} = ${fr(b)} ÷ ${o1}`, traps: [`h ÷ ${fr(b)} = ${o1} ÷ ${o2}`, `h − ${o2} = ${fr(b)} − ${o1}`, `h × ${o2} = ${fr(b)} × ${o1}`], sol: h, unit: 'm',
+      steps: `h = ${o2} × ${fr(b)} ÷ ${o1} = ${fr(h)} m.`, why: 'Les rayons du soleil sont parallèles : bâton et arbre forment deux triangles de mêmes proportions (Thalès). Hauteur ÷ ombre est le même rapport.' }; },
 ];
 const P = problemSet(T);
 
 export default {
-  id: 'geometrie', tag: 'Calcul · Conditions minimales', title: 'Géométrie : les quadrilatères',
-  intro: 'Les aires et périmètres des quadrilatères, la diagonale du carré, le pavé et le cube, et l’effet d’un agrandissement.',
-  essentiel: [['Rectangle', 'P = 2(L + l) ; A = L × l'], ['Carré', 'P = 4c ; A = c² ; diagonale = c√2'], ['Parallélogramme', 'A = base × hauteur (pas × côté oblique)'], ['Losange', 'P = 4c ; A = D × d ÷ 2'], ['Trapèze', 'A = (B + b) × h ÷ 2'], ['Pavé droit', 'V = L × l × h ; surface = 2(Ll + Lh + lh)'], ['Cube', 'V = c³ ; surface = 6c²'], ['Agrandissement × k', 'longueurs × k, aires × k², volumes × k³']],
-  pieges: ['Losange et trapèze : n’oublie pas le ÷ 2.', 'Carré inscrit dans un cercle : sa diagonale est le diamètre. Cercle inscrit dans un carré : son diamètre est le côté.', 'Côtés + 10 % → aire + 21 % (1,1² = 1,21), pas + 20 %.'],
+  id: 'geometrie', tag: 'Calcul · Conditions minimales', title: 'Géométrie',
+  intro: 'Quadrilatères, triangles, Pythagore, Thalès, cercles, figures imbriquées, solides dans l’espace et dénombrement de figures : toutes les formules et les réflexes pour aller vite.',
+  essentiel: [['Rectangle · carré', 'A = L × l ; A = c² ; diagonale du carré = c√2'], ['Parallélogramme · losange · trapèze', 'b × h ; D × d ÷ 2 ; (B + b) × h ÷ 2'], ['Triangle', 'A = base × hauteur ÷ 2 ; angles : 180°'], ['Équilatéral de côté c', 'hauteur c√3 ÷ 2 ; aire c²√3 ÷ 4'], ['Polygone à N côtés', 'somme des angles = 180° × (N − 2)'], ['Pythagore', 'hypoténuse² = somme des carrés des deux autres côtés'], ['Triplets', '3-4-5, 5-12-13, 8-15-17, 7-24-25 (et leurs multiples)'], ['Thalès', 'droite parallèle → mêmes rapports : petit ÷ grand'], ['Cercle', 'P = 2πr ; A = πr² ; arc et secteur : × n ÷ 360'], ['Angle inscrit', 'moitié de l’angle au centre qui intercepte le même arc'], ['Figure imbriquée', 'aire cherchée = grande figure − petite figure'], ['Solides', 'pavé L×l×h ; cylindre πr²h ; cône et pyramide : base × h ÷ 3 ; boule 4πr³ ÷ 3'], ['Compter', 'rectangles C(C+1)L(L+1) ÷ 4 ; carrés n(n+1)(2n+1) ÷ 6 ; triangles en éventail n(n−1) ÷ 2']],
+  pieges: ['Losange, trapèze, triangle : n’oublie pas le ÷ 2.', 'Pythagore : l’hypoténuse est le plus grand côté, en face de l’angle droit. On soustrait quand on cherche un petit côté.', 'Thalès : compare AD à AB (le côté entier), pas à DB.', 'Cercle : 2πr pour le périmètre, πr² pour l’aire. Si on te donne le diamètre, divise par 2 d’abord.', 'Côtés × k : aire × k², volume × k³.'],
   lesson: [
     { h: '1 · Les quadrilatères', p: 'Cinq figures à connaître par cœur. Le losange, le rectangle et le carré sont des parallélogrammes particuliers ; le carré est à la fois un losange et un rectangle.',
-      rules: [['Trapèze', '2 côtés parallèles ; A = (B + b) × h ÷ 2', 'bases 9 et 5, hauteur 4 : 14 × 4 ÷ 2 = 28'], ['Parallélogramme', 'côtés opposés parallèles ; A = base × hauteur', 'base 7, hauteur 3 : 21'], ['Losange', '4 côtés égaux ; A = D × d ÷ 2 ; P = 4c', 'diagonales 10 et 6 : 30'], ['Rectangle', '4 angles droits ; P = 2(L + l) ; A = L × l', '8 × 5 : P = 26, A = 40'], ['Carré', 'P = 4c ; A = c²', 'côté 7 : P = 28, A = 49']],
+      rules: [['Trapèze', '2 côtés parallèles ; A = (B + b) × h ÷ 2', 'bases 9 et 5, hauteur 4 : 14 × 4 ÷ 2 = 28'], ['Parallélogramme', 'côtés opposés parallèles ; A = base × hauteur', 'base 7, hauteur 3 : 21'], ['Losange', '4 côtés égaux ; A = D × d ÷ 2 ; P = 4c', 'diagonales 10 et 6 : 30'], ['Rectangle', '4 angles droits ; P = 2(L + l) ; A = L × l', '8 × 5 : P = 26, A = 40'], ['Carré', 'P = 4c ; A = c² ; diagonale c√2', 'côté 7 : P = 28, A = 49, diagonale 7√2']],
       trap: 'Parallélogramme : la hauteur est perpendiculaire à la base. Le côté penché n’entre jamais dans l’aire.',
-      check: { q: 'Un losange a des diagonales de 12 et 7 cm. Aire ?', a: '12 × 7 ÷ 2 = 42 cm².' } },
-    { h: 'Diagonales et figures inscrites', rules: [['Diagonale du carré', 'd = c√2', 'côté 5 : 5√2 ≈ 7,07'], ['Carré dans un cercle', 'diagonale du carré = diamètre', 'rayon 3 : diagonale 6, côté 3√2, aire 18'], ['Cercle dans un carré', 'diamètre du cercle = côté du carré', 'carré de 10 : rayon 5']],
-      tip: 'Aire d’un carré à partir de sa diagonale d : A = d² ÷ 2. Pas besoin de passer par √2.',
+      tip: 'Carré inscrit dans un cercle : sa diagonale est le diamètre, et son aire vaut d² ÷ 2. Cercle inscrit dans un carré : son diamètre est le côté.',
       check: { q: 'Un carré est inscrit dans un cercle de rayon 4 cm. Son aire ?', a: 'Diagonale = 8, aire = 8² ÷ 2 = 32 cm².' } },
-    { h: 'Pavé droit et cube', rules: [['Pavé droit', 'V = L × l × h ; surface = 2(L×l + L×h + l×h)', '5 × 4 × 3 : V = 60, surface = 94'], ['Cube', 'V = c³ ; surface = 6c²', 'côté 4 : V = 64, surface = 96'], ['Litres', '1 L = 1 dm³ = 1 000 cm³', 'aquarium 50 × 30 × 20 cm = 30 000 cm³ = 30 L']],
-      tip: 'Si on multiplie toutes les longueurs par k, l’aire est multipliée par k² et le volume par k³. Doubler les côtés d’un cube multiplie son volume par 8.' },
+    { h: '2 · Les triangles', p: 'Aire de tout triangle : <b>base × hauteur ÷ 2</b>, la hauteur étant perpendiculaire à la base choisie. La somme des angles vaut toujours <b>180°</b>.',
+      rules: [['Isocèle', '2 côtés égaux, 2 angles à la base égaux', 'angle au sommet 40° : (180 − 40) ÷ 2 = 70° chacun'], ['Équilatéral', '3 côtés égaux, angles de 60° ; hauteur c√3 ÷ 2 ; aire c²√3 ÷ 4', 'côté 6 : hauteur 3√3, aire 9√3'], ['Rectangle', 'un angle de 90° ; aire = produit des deux petits côtés ÷ 2', 'côtés 6 et 8 de l’angle droit : 24'], ['Rectangle isocèle', 'angles 90°, 45°, 45° ; hypoténuse = c√2', 'côtés 5 et 5 : hypoténuse 5√2'], ['Polygone à N côtés', 'somme des angles = 180° × (N − 2)', 'hexagone : 720°, donc 120° par angle s’il est régulier']],
+      tip: 'Deux droites qui se croisent forment des angles opposés égaux. Une droite qui coupe deux parallèles forme des angles égaux de part et d’autre (alternes internes).',
+      check: { q: 'Triangle équilatéral de côté 10 cm : hauteur ?', a: 'Pythagore dans la moitié : h² = 10² − 5² = 75, h = 5√3 ≈ 8,66 cm.' } },
+    { h: '3 · Pythagore et triangles pythagoriciens', p: 'Dans un <b>triangle rectangle</b>, le carré de l’<b>hypoténuse</b> (le côté en face de l’angle droit, le plus long) est égal à la somme des carrés des deux autres côtés : <b>a² + b² = c²</b>. Réciproque : si l’égalité est vraie, le triangle est rectangle.',
+      rules: [['Chercher l’hypoténuse', 'on additionne les carrés', '9 et 12 : 81 + 144 = 225, donc 15'], ['Chercher un petit côté', 'on soustrait', 'hypoténuse 26, côté 10 : 676 − 100 = 576, donc 24'], ['Triplets à connaître', '3-4-5 ; 5-12-13 ; 8-15-17 ; 7-24-25 ; 20-21-29', 'et leurs multiples : 6-8-10, 9-12-15, 10-24-26…'], ['Diagonale d’un rectangle', '√(L² + l²)', '12 × 5 : 13']],
+      tip: 'Avant de calculer, divise par le plus grand diviseur commun : 15-36-? devient 5-12-?, donc 13, puis × 3 = 39.',
+      trap: 'Un triangle inscrit dans un cercle dont un côté est un diamètre est rectangle : ce diamètre est l’hypoténuse.',
+      check: { q: 'Un rectangle a une aire de 108 m² et sa largeur vaut les 3/4 de sa longueur. Sa diagonale ?', a: 'Côtés 12 et 9 (12 × 9 = 108). Triplet 3-4-5 × 3 : diagonale 15 m.' } },
+    { h: '4 · Le théorème de Thalès', html: FIG.thales, p: 'Si une droite coupe deux côtés d’un triangle en étant <b>parallèle au troisième</b>, elle découpe un petit triangle aux mêmes proportions que le grand : <b>AD ÷ AB = AE ÷ AC = DE ÷ BC</b>.',
+      rules: [['Triangle emboîté', '(DE) ∥ (BC) : AD/AB = AE/AC = DE/BC', 'AD = 4, AB = 10, BC = 15 : DE = 15 × 4/10 = 6'], ['Nœud papillon', '(AD) ∥ (BC), droites qui se croisent en E : EA/EC = ED/EB = AD/BC', 'EA = 3, EC = 9, AD = 5 : BC = 15'], ['Milieux', 'la droite qui joint les milieux de deux côtés est parallèle au troisième, et en mesure la moitié', 'BC = 14 : segment des milieux = 7'], ['Ombres', 'hauteur ÷ ombre identique pour deux objets au même moment', 'bâton 1 m / ombre 2 m ; ombre de l’arbre 18 m : 9 m']],
+      trap: 'Compare toujours au côté ENTIER : AD ÷ AB, et non AD ÷ DB. Si on te donne DB, calcule d’abord AB = AD + DB.',
+      check: { q: 'Dans le triangle ABC, (DE) ∥ (BC), AD = 3, DB = 6, BC = 12. DE ?', a: 'AB = 3 + 6 = 9. DE = 12 × 3/9 = 4.' } },
+    { h: 'Le nœud papillon', html: FIG.papillon, p: 'Les deux triangles AED et CEB sont opposés par le sommet E. Les côtés qui se correspondent sont ceux qui se font face : EA avec EC, ED avec EB, AD avec BC.' },
+    { h: '5 · Les cercles et arcs de cercle', html: FIG.secteur, p: 'Pour un cercle de rayon r (diamètre d = 2r) : <b>périmètre 2πr</b> et <b>aire πr²</b>. Un arc ou une part (secteur) d’angle n° est une fraction n ÷ 360 du cercle entier.',
+      rules: [['Périmètre', '2πr = πd', 'r = 5 : 10π'], ['Aire', 'πr²', 'd = 10 donc r = 5 : 25π'], ['Arc d’angle n°', '2πr × n ÷ 360', 'r = 6, 60° : 12π ÷ 6 = 2π'], ['Secteur d’angle n°', 'πr² × n ÷ 360', 'r = 6, 90° : 36π ÷ 4 = 9π'], ['Angle inscrit', 'moitié de l’angle au centre qui intercepte le même arc', 'angle au centre 110° : angle inscrit 55°']],
+      tip: 'Repère les angles « ronds » : 90° = un quart, 60° = un sixième, 120° = un tiers, 45° = un huitième. Plus besoin de diviser par 360.',
+      check: { q: 'L’aire d’un disque vaut 49π cm². Son périmètre ?', a: 'r² = 49, r = 7, périmètre = 14π cm.' } },
+    { h: '6 · Les figures imbriquées', html: FIG.imbrique, p: 'Une aire « hachurée » se calcule presque toujours par <b>soustraction</b> : grande figure − figure(s) retirée(s). Le tout est de trouver la mesure commune (souvent le côté du carré = le diamètre du cercle).',
+      rules: [['Carré moins cercle inscrit', 'c² − π(c ÷ 2)²', 'c = 10 : 100 − 25π'], ['Couronne', 'π(R² − r²)', 'R = 5, r = 3 : 16π'], ['Quart de disque dans un carré', 'c² − πc² ÷ 4', 'c = 4 : 16 − 4π'], ['Triangle dans un rectangle', 'sommet sur le côté opposé : toujours la moitié du rectangle', 'rectangle 10 × 6 : 30']],
+      tip: 'Si plusieurs petits cercles identiques remplissent un carré, compte combien de diamètres tiennent sur un côté pour trouver le rayon.',
+      check: { q: 'Un carré de 6 cm de côté contient un cercle inscrit. Aire des 4 coins ?', a: '36 − π × 3² = 36 − 9π ≈ 7,7 cm².' } },
+    { h: '7 · La géométrie dans l’espace', rules: [['Pavé droit', 'V = L × l × h ; surface = 2(Ll + Lh + lh)', '5 × 4 × 3 : V = 60, surface = 94'], ['Cube', 'V = c³ ; surface = 6c² ; grande diagonale c√3', 'c = 4 : V = 64, surface 96'], ['Cylindre', 'V = πr²h', 'r = 3, h = 10 : 90π'], ['Cône · pyramide', 'V = aire de la base × h ÷ 3', 'base 36, h = 5 : 60'], ['Boule', 'V = 4πr³ ÷ 3 ; surface 4πr²', 'r = 3 : 36π'], ['Grande diagonale du pavé', '√(L² + l² + h²)', '2, 3, 6 : √49 = 7']],
+      tip: 'Un cône a le tiers du volume du cylindre de même base et même hauteur. Côtés × k : aires × k², volumes × k³ (doubler l’arête d’un cube multiplie son volume par 8). Et 1 L = 1 dm³ = 1 000 cm³.',
+      check: { q: 'Un aquarium de 50 × 30 × 20 cm contient combien de litres ?', a: '30 000 cm³ = 30 L.' } },
+    { h: '8 · Le nombre de figures', html: FIG.triangles, p: 'Pour compter les figures cachées dans un dessin, on évite de compter à la main : on choisit les traits qui forment chaque figure.',
+      rules: [['Triangles en éventail', 'n points sur la base reliés au sommet : n(n − 1) ÷ 2', '5 points (dessin) : 10 triangles'], ['Rectangles d’une grille', 'C colonnes et L lignes : C(C + 1) × L(L + 1) ÷ 4', 'grille 4 × 2 : 20 × 6 ÷ 4 = 30'], ['Carrés d’un quadrillage n × n', 'n(n + 1)(2n + 1) ÷ 6 = 1² + 2² + … + n²', '4 × 4 : 1 + 4 + 9 + 16 = 30'], ['Segments entre n points', 'n(n − 1) ÷ 2', '6 points : 15'], ['Diagonales d’un polygone', 'N(N − 3) ÷ 2', 'hexagone : 9']],
+      trap: 'La formule de l’éventail ne marche que si tous les traits partent du même sommet. Sinon, compte par taille de figure, des plus petites aux plus grandes.',
+      check: { q: 'Combien de rectangles (carrés compris) dans une grille de 3 colonnes sur 3 lignes ?', a: '3 × 4 × 3 × 4 ÷ 4 = 36.' } },
   ],
-  w: { aire: 4, perim: 2, inv: 2, diag: 2, inscrit: 2, volume: 3, echelle: 2, pb: 3 },
+  w: { aire: 3, perim: 1, inv: 1, diag: 1, inscrit: 1, triAire: 2, angles: 2, equi: 1, pyth: 3, recip: 1, pythPb: 2, thales: 3, papillon: 1, cercle: 2, arc: 2, angleInscrit: 1, diametre: 1, imbrique: 3, solide: 2, pave: 2, echelle: 1, compte: 3, pb: 3 },
   gens: {
     aire: () => { const k = ri(0, 4);
       if (k === 0) { const L = ri(3, 25), l = ri(2, L); return { q: `Aire d’un rectangle de ${L} cm sur ${l} cm ?`, t: 'num', v: L * l, a: cm2(L * l), s: g(L * l), d: [2 * (L + l), L + l], x: `${L} × ${l} = ${cm2(L * l)}.` }; }
@@ -59,7 +109,62 @@ export default {
     inscrit: () => { const r = ri(2, 12);
       if (Math.random() < 0.5) return { q: `Un carré est inscrit dans un cercle de rayon ${r} cm. Aire du carré ?`, t: 'num', v: 2 * r * r, a: cm2(2 * r * r), s: g(2 * r * r), d: [4 * r * r, r * r], x: `Sa diagonale est le diamètre : ${2 * r} cm. Aire = d² ÷ 2 = ${4 * r * r} ÷ 2 = ${cm2(2 * r * r)}.` };
       const c = 2 * r; return { q: `Un cercle est inscrit dans un carré de ${c} cm de côté. Son rayon ?`, t: 'num', v: r, a: r + ' cm', s: String(r), d: [c, +(r * Math.SQRT2).toFixed(1)], x: `Le diamètre du cercle est le côté du carré : ${c} cm. Rayon : ${r} cm.` }; },
-    volume: () => { const k = ri(0, 3);
+    triAire: () => { const k = ri(0, 2);
+      if (k === 0) { let b, h; do { b = ri(3, 24); h = ri(2, 18); } while (b * h % 2); const s = h + ri(1, 6); return { q: `Triangle : base ${b} cm, hauteur ${h} cm, autre côté ${s} cm. Aire ?`, t: 'num', v: b * h / 2, a: cm2(b * h / 2), s: g(b * h / 2), d: [b * h, b * s / 2].filter(Number.isInteger), x: `${b} × ${h} ÷ 2 = ${cm2(b * h / 2)}. Le côté de ${s} cm ne sert pas : seule la hauteur compte.` }; }
+      if (k === 1) { const [a, b, c] = triple(40); return { q: `Triangle rectangle de côtés ${a}, ${b} et ${c} cm. Aire ?`, t: 'num', v: a * b / 2, a: cm2(a * b / 2), s: g(a * b / 2), d: [a * c / 2, a * b, b * c / 2].filter(Number.isInteger), x: `L’hypoténuse est ${c} (le plus long). L’angle droit est entre ${a} et ${b} : ${a} × ${b} ÷ 2 = ${cm2(a * b / 2)}.` }; }
+      const c = ri(2, 16), A = c * c / 2; return { q: `Triangle rectangle isocèle dont les côtés de l’angle droit mesurent ${c} cm. Aire ?`, t: 'num', v: A, a: cm2(A), s: fr(A), d: [c * c, 2 * c], x: `${c} × ${c} ÷ 2 = ${fr(A)} cm² : c’est la moitié d’un carré de côté ${c}.` }; },
+    angles: () => { const k = ri(0, 3);
+      if (k === 0) { const a = ri(20, 100), b = ri(15, 160 - a), c = 180 - a - b; return { q: `Un triangle a deux angles de ${a}° et ${b}°. Le troisième ?`, t: 'num', v: c, a: c + '°', s: String(c), d: [360 - a - b, 90 - a + b].filter(z => z > 0 && z !== c), x: `180 − ${a} − ${b} = ${c}°.` }; }
+      if (k === 1) { const t = 2 * ri(10, 80), b = (180 - t) / 2; return { q: `Triangle isocèle : l’angle au sommet (entre les deux côtés égaux) vaut ${t}°. Combien vaut chaque angle à la base ?`, t: 'num', v: b, a: b + '°', s: String(b), d: [t, 180 - 2 * t].filter(z => z > 0 && z !== b), x: `Les deux angles à la base sont égaux : (180 − ${t}) ÷ 2 = ${b}°.` }; }
+      if (k === 2) { const N = ri(5, 12), S = 180 * (N - 2); return { q: `Somme des angles d’un polygone à ${N} côtés ?`, t: 'num', v: S, a: S + '°', s: String(S), d: [180 * N, 180 * (N - 1), 360 * (N - 2)], x: `180 × (${N} − 2) = ${S}°.` }; }
+      const N = rnd([5, 6, 8, 9, 10, 12]), A = 180 * (N - 2) / N; return { q: `Combien mesure chaque angle d’un polygone régulier à ${N} côtés ?`, t: 'num', v: A, a: A + '°', s: String(A), d: [360 / N, 180 - 360 / N + 10], x: `Somme : 180 × ${N - 2} = ${180 * (N - 2)}°, partagée en ${N} : ${A}°.` }; },
+    equi: () => { const c = 2 * ri(1, 10), h = c / 2, k = ri(0, 2);
+      if (k === 0) return qc(`Hauteur d’un triangle équilatéral de ${c} cm de côté ?`, `${fr(h)}√3 cm`, [`${fr(h)}√2 cm`, `${c}√3 cm`, `${fr(h * h)} cm`, `${fr(h * 3)} cm`], `Pythagore dans la moitié : h² = ${c}² − ${h}² = ${c * c - h * h}, donc h = ${fr(h)}√3 cm (formule c√3 ÷ 2).`);
+      if (k === 1) return qc(`Aire d’un triangle équilatéral de ${c} cm de côté ?`, `${fr(c * c / 4)}√3 cm²`, [`${fr(c * c / 2)}√3 cm²`, `${fr(c * c / 4)}√2 cm²`, `${c * c / 2} cm²`, `${fr(c * c / 4)} cm²`], `Aire = c²√3 ÷ 4 = ${c * c} × √3 ÷ 4 = ${fr(c * c / 4)}√3 cm². (Base × hauteur ÷ 2 = ${c} × ${fr(h)}√3 ÷ 2.)`);
+      const p = 3 * c; return { q: `Un triangle équilatéral a un périmètre de ${p} cm. Son côté ?`, t: 'num', v: c, a: c + ' cm', s: String(c), d: [p / 2, p - c], x: `${p} ÷ 3 = ${c} cm.` }; },
+    pyth: () => { const [a, b, c] = triple(60), k = ri(0, 2);
+      if (k === 0) return { q: `Triangle rectangle : les côtés de l’angle droit mesurent ${a} et ${b} cm. Hypoténuse ?`, t: 'num', v: c, a: c + ' cm', s: String(c), d: [a + b, b + 1, c + 1], x: `${a}² + ${b}² = ${a * a} + ${b * b} = ${c * c}, donc ${c} cm (triplet ${base(a, b, c)}).` };
+      const [p, q] = k === 1 ? [a, b] : [b, a];
+      return { q: `Triangle rectangle : hypoténuse ${c} cm, un côté ${p} cm. Le troisième côté ?`, t: 'num', v: q, a: q + ' cm', s: String(q), d: [c - p, Math.round(Math.sqrt(c * c + p * p))], x: `On cherche un petit côté, donc on soustrait : ${c}² − ${p}² = ${c * c} − ${p * p} = ${q * q}, donc ${q} cm.` }; },
+    recip: () => { const [a, b, c] = triple(50), yes = Math.random() < 0.5, cc = yes ? c : c + rnd([-1, 1]), l = shuf([a, b, cc]);
+      return { q: `Un triangle de côtés ${l.join(', ')} cm est-il rectangle ?`, t: 'yn', v: yes, a: yes ? 'Oui' : 'Non', x: `${a}² + ${b}² = ${a * a + b * b} ; ${cc}² = ${cc * cc}. ${yes ? 'Égalité : il est rectangle.' : 'Pas d’égalité : il n’est pas rectangle.'}` }; },
+    pythPb: () => { const k = ri(0, 2), [a, b, c] = triple(60);
+      if (k === 0) return { q: `Diagonale d’un rectangle de ${b} m sur ${a} m ?`, t: 'num', v: c, a: c + ' m', s: String(c), d: [a + b, 2 * (a + b)], x: `√(${b}² + ${a}²) = √${c * c} = ${c} m.` };
+      if (k === 1) { const [p, q, r] = rnd([[3, 4, 5], [5, 12, 13], [8, 15, 17]]), m = ri(1, 4), L = q * m, l = p * m, A = L * l; return { q: `Un rectangle a une aire de ${A} m² et sa largeur vaut ${p}/${q} de sa longueur. Sa diagonale ?`, t: 'num', v: r * m, a: r * m + ' m', s: String(r * m), d: [L + l, q * m + 1], x: `Longueur ${q}k, largeur ${p}k : ${p * q}k² = ${A}, k = ${m}. Côtés ${L} et ${l} : triplet ${p}-${q}-${r} × ${m}, diagonale ${r * m} m.` }; }
+      return { q: `Un triangle est inscrit dans un cercle de diamètre ${c} cm ; l’un de ses côtés est ce diamètre et un autre mesure ${a} cm. Le troisième ?`, t: 'num', v: b, a: b + ' cm', s: String(b), d: [c - a, Math.round(c / 2)], x: `Un côté est un diamètre : le triangle est rectangle et le diamètre est l’hypoténuse. ${c}² − ${a}² = ${b * b}, donc ${b} cm.` }; },
+    thales: () => { let AD, AB, BC, DE; do { AB = ri(4, 20); AD = ri(1, AB - 1); BC = ri(3, 30); DE = BC * AD / AB; } while (!Number.isInteger(DE * 2));
+      const k = ri(0, 2), DB = AB - AD;
+      if (k === 0) return { q: `Triangle ABC, D sur [AB], E sur [AC], (DE) ∥ (BC). AD = ${AD}, AB = ${AB}, BC = ${BC}. DE ?`, t: 'num', v: DE, a: fr(DE), s: fr(DE), d: [BC * AD / DB, BC * AB / AD].map(z => +z.toFixed(1)).filter(z => z !== DE), x: `DE ÷ BC = AD ÷ AB, donc DE = ${BC} × ${AD} ÷ ${AB} = ${fr(DE)}.` };
+      if (k === 1) return { q: `Triangle ABC, (DE) ∥ (BC) avec D sur [AB]. AD = ${AD}, DB = ${DB}, BC = ${BC}. DE ?`, t: 'num', v: DE, a: fr(DE), s: fr(DE), d: [BC * AD / DB].map(z => +z.toFixed(1)).filter(z => z !== DE), x: `On compare au côté entier : AB = ${AD} + ${DB} = ${AB}. DE = ${BC} × ${AD} ÷ ${AB} = ${fr(DE)}.` };
+      return { q: `Triangle ABC, (DE) ∥ (BC) avec D sur [AB]. AD = ${AD}, DE = ${fr(DE)}, BC = ${BC}. AB ?`, t: 'num', v: AB, a: String(AB), s: String(AB), d: [AB - AD, +(AD * DE / BC).toFixed(1)].filter(z => z !== AB), x: `AB ÷ AD = BC ÷ DE, donc AB = ${AD} × ${BC} ÷ ${fr(DE)} = ${AB}.` }; },
+    papillon: () => { let EA, EC, AD, BC; do { EA = ri(2, 12); EC = ri(2, 20); AD = ri(2, 15); BC = AD * EC / EA; } while (EA === EC || !Number.isInteger(BC * 2));
+      return { q: `Les droites (AC) et (BD) se coupent en E, avec (AD) ∥ (BC). EA = ${EA}, EC = ${EC}, AD = ${AD}. BC ?`, t: 'num', v: BC, a: fr(BC), s: fr(BC), d: [+(AD * EA / EC).toFixed(1), AD + EC - EA].filter(z => z > 0 && z !== BC), x: `Nœud papillon : BC ÷ AD = EC ÷ EA, donc BC = ${AD} × ${EC} ÷ ${EA} = ${fr(BC)}.` }; },
+    cercle: () => { const r = ri(2, 12), k = ri(0, 3);
+      if (k === 0) return qc(`Aire d’un disque de rayon ${r} cm ?`, `${pi(r * r)} cm²`, [`${pi(2 * r)} cm²`, `${pi(2 * r * r)} cm²`, `${pi(r)} cm²`, `${pi(4 * r * r)} cm²`], `πr² = π × ${r}² = ${pi(r * r)} cm².`);
+      if (k === 1) return qc(`Aire d’un disque de diamètre ${2 * r} cm ?`, `${pi(r * r)} cm²`, [`${pi(4 * r * r)} cm²`, `${pi(2 * r)} cm²`, `${pi(2 * r * r)} cm²`], `Rayon = ${2 * r} ÷ 2 = ${r}. πr² = ${pi(r * r)} cm². Piège : ${pi(4 * r * r)} si on oublie de diviser le diamètre.`);
+      if (k === 2) return qc(`Périmètre d’un cercle de rayon ${r} cm ?`, `${pi(2 * r)} cm`, [`${pi(r * r)} cm`, `${pi(r)} cm`, `${pi(4 * r)} cm`], `2πr = 2 × π × ${r} = ${pi(2 * r)} cm.`);
+      return { q: `Un disque a une aire de ${pi(r * r)} cm². Son rayon ?`, t: 'num', v: r, a: r + ' cm', s: String(r), d: [r * r / 2, 2 * r].filter(Number.isInteger), x: `πr² = ${pi(r * r)}, donc r² = ${r * r} et r = ${r} cm.` }; },
+    arc: () => { const n = rnd([30, 45, 60, 72, 90, 120, 135, 150, 180, 240, 270]), r = rnd([2, 3, 4, 6, 8, 9, 10, 12].filter(r => Number.isInteger(r * r * n / 360 * 4) && Number.isInteger(2 * r * n / 360 * 2))), f = n / 360, [p, q] = red(n, 360);
+      if (Math.random() < 0.5) { const v = r * r * f; return qc(`Aire d’une part de disque (secteur) de rayon ${r} cm et d’angle ${n}° ?`, `${pi(v)} cm²`, [`${pi(2 * r * f)} cm²`, `${pi(r * r)} cm²`, `${pi(2 * v)} cm²`, `${pi(v / 2)} cm²`], `${n}° = ${p}/${q} du tour. πr² × ${p}/${q} = ${pi(r * r)} × ${p}/${q} = ${pi(v)} cm².`); }
+      const v = 2 * r * f; return qc(`Longueur d’un arc de cercle de rayon ${r} cm et d’angle ${n}° ?`, `${pi(v)} cm`, [`${pi(r * r * f)} cm`, `${pi(r * f)} cm`, `${pi(2 * r)} cm`, `${pi(2 * v)} cm`], `${n}° = ${p}/${q} du tour. 2πr × ${p}/${q} = ${pi(2 * r)} × ${p}/${q} = ${pi(v)} cm.`); },
+    angleInscrit: () => { const a = 2 * ri(15, 85);
+      if (Math.random() < 0.5) return { q: `Un angle au centre mesure ${a}°. Combien mesure un angle inscrit qui intercepte le même arc ?`, t: 'num', v: a / 2, a: a / 2 + '°', s: String(a / 2), d: [a, 2 * a, 180 - a].filter(z => z !== a / 2), x: `L’angle inscrit vaut la moitié de l’angle au centre : ${a} ÷ 2 = ${a / 2}°.` };
+      return { q: `Un angle inscrit mesure ${a / 2}°. Combien mesure l’angle au centre qui intercepte le même arc ?`, t: 'num', v: a, a: a + '°', s: String(a), d: [a / 4, 180 - a / 2].filter(z => Number.isInteger(z) && z !== a), x: `L’angle au centre vaut le double : ${a / 2} × 2 = ${a}°.` }; },
+    diametre: () => { const n = rnd([2, 3, 4]), r = ri(1, 6), c = 2 * r * n;
+      return { q: `${n * n} cercles identiques sont rangés en ${n} lignes de ${n} dans un carré de ${c} cm de côté, chacun touchant ses voisins et les bords. Rayon d’un cercle ?`, t: 'num', v: r, a: r + ' cm', s: String(r), d: [c / n, c / (n * n), 2 * r].filter(z => Number.isInteger(z) && z !== r), x: `Sur un côté de ${c} cm tiennent ${n} diamètres : diamètre ${c} ÷ ${n} = ${2 * r} cm, rayon ${r} cm.` }; },
+    imbrique: () => { const k = ri(0, 3);
+      if (k === 0) { const r = ri(1, 8), c = 2 * r; return qc(`Un cercle est inscrit dans un carré de ${c} cm de côté. Aire de la surface du carré hors du cercle ?`, `${c * c} − ${pi(r * r)} cm²`, [`${c * c} − ${pi(c * c)} cm²`, `${c * c} − ${pi(2 * r)} cm²`, `${pi(r * r)} − ${c} cm²`, `${2 * c * c} − ${pi(r * r)} cm²`], `Carré ${c}² = ${c * c}, disque de rayon ${r} : ${pi(r * r)}. Différence : ${c * c} − ${pi(r * r)} cm² (≈ ${fr(+(c * c - Math.PI * r * r).toFixed(1))}).`); }
+      if (k === 1) { const r = ri(1, 9), R = r + ri(1, 6); return qc(`Deux cercles de même centre ont pour rayons ${R} cm et ${r} cm. Aire de la couronne entre eux ?`, `${pi(R * R - r * r)} cm²`, [`${pi((R - r) ** 2)} cm²`, `${pi(2 * (R - r))} cm²`, `${pi(R * R + r * r)} cm²`], `π(${R}² − ${r}²) = π(${R * R} − ${r * r}) = ${pi(R * R - r * r)} cm². Pas π(${R} − ${r})² !`); }
+      if (k === 2) { const c = 2 * ri(1, 6); return qc(`Dans un carré de ${c} cm de côté, on trace un quart de disque centré sur un coin, de rayon ${c} cm. Aire du carré hors du quart de disque ?`, `${c * c} − ${pi(c * c / 4)} cm²`, [`${c * c} − ${pi(c * c)} cm²`, `${c * c} − ${pi(c * c / 2)} cm²`, `${pi(c * c / 4)} cm²`], `Quart de disque : π × ${c}² ÷ 4 = ${pi(c * c / 4)}. Il reste ${c * c} − ${pi(c * c / 4)} cm².`); }
+      const L = ri(4, 20), l = ri(2, 14), A = L * l / 2; return { q: `Rectangle de ${L} × ${l} cm. On relie les deux extrémités d’un côté de ${L} cm à un point quelconque du côté opposé. Aire du triangle obtenu ?`, t: 'num', v: A, a: cm2(A), s: fr(A), d: [L * l, L * l / 4].filter(z => z !== A), x: `Base ${L}, hauteur ${l} (la distance entre les deux côtés), quel que soit le point : ${L} × ${l} ÷ 2 = ${fr(A)} cm².` }; },
+    solide: () => { const k = ri(0, 4), r = ri(1, 6), h = 3 * ri(1, 5);
+      if (k === 0) return qc(`Volume d’un cylindre de rayon ${r} cm et de hauteur ${h} cm ?`, `${pi(r * r * h)} cm³`, [`${pi(2 * r * h)} cm³`, `${pi(r * r * h / 3)} cm³`, `${pi(r * h)} cm³`, `${pi(2 * r * r * h)} cm³`], `πr²h = π × ${r * r} × ${h} = ${pi(r * r * h)} cm³.`);
+      if (k === 1) return qc(`Volume d’un cône de rayon ${r} cm et de hauteur ${h} cm ?`, `${pi(r * r * h / 3)} cm³`, [`${pi(r * r * h)} cm³`, `${pi(r * r * h / 2)} cm³`, `${pi(2 * r * h / 3)} cm³`], `πr²h ÷ 3 = π × ${r * r} × ${h} ÷ 3 = ${pi(r * r * h / 3)} cm³ (le tiers du cylindre).`);
+      if (k === 2) { const R = 3 * ri(1, 3); return qc(`Volume d’une boule de rayon ${R} cm ?`, `${pi(4 * R ** 3 / 3)} cm³`, [`${pi(4 * R * R)} cm³`, `${pi(R ** 3)} cm³`, `${pi(4 * R ** 3)} cm³`], `4πr³ ÷ 3 = 4π × ${R ** 3} ÷ 3 = ${pi(4 * R ** 3 / 3)} cm³.`); }
+      if (k === 3) { const c = ri(2, 12), hp = 3 * ri(1, 6), V = c * c * hp / 3; return { q: `Pyramide à base carrée de ${c} cm de côté et de hauteur ${hp} cm. Volume ?`, t: 'num', v: V, a: `${g(V)} cm³`, s: g(V), d: [c * c * hp, c * c * hp / 2].filter(Number.isInteger), x: `Aire de la base × hauteur ÷ 3 = ${c * c} × ${hp} ÷ 3 = ${g(V)} cm³.` }; }
+      const [a, b, c, d] = rnd([[1, 2, 2, 3], [2, 3, 6, 7], [1, 4, 8, 9], [4, 4, 7, 9], [2, 6, 9, 11], [6, 6, 7, 11], [2, 10, 11, 15], [3, 4, 12, 13]]), m = rnd([1, 1, 2]);
+      return { q: `Grande diagonale d’un pavé de ${a * m} × ${b * m} × ${c * m} cm ?`, t: 'num', v: d * m, a: d * m + ' cm', s: String(d * m), d: [(a + b + c) * m, Math.round(Math.sqrt((a * a + b * b) * m * m))].filter(z => z !== d * m), x: `√(${a * m}² + ${b * m}² + ${c * m}²) = √${(a * a + b * b + c * c) * m * m} = ${d * m} cm.` }; },
+    pave: () => { const k = ri(0, 3);
       if (k === 0) { const L = ri(2, 15), l = ri(2, 12), h = ri(2, 10); return { q: `Volume d’un pavé de ${L} × ${l} × ${h} cm ?`, t: 'num', v: L * l * h, a: `${g(L * l * h)} cm³`, s: g(L * l * h), d: [L * l + l * h + L * h, 2 * (L * l + l * h + L * h)], x: `${L} × ${l} × ${h} = ${g(L * l * h)} cm³.` }; }
       if (k === 1) { const L = ri(2, 12), l = ri(2, 10), h = ri(2, 8), S = 2 * (L * l + L * h + l * h); return { q: `Surface totale d’un pavé de ${L} × ${l} × ${h} cm ?`, t: 'num', v: S, a: cm2(S), s: g(S), d: [S / 2, L * l * h], x: `2 × (${L}×${l} + ${L}×${h} + ${l}×${h}) = 2 × (${L * l} + ${L * h} + ${l * h}) = ${cm2(S)}.` }; }
       if (k === 2) { const c = ri(2, 12), cube = Math.random() < 0.5; return cube ? { q: `Volume d’un cube de ${c} cm d’arête ?`, t: 'num', v: c ** 3, a: `${g(c ** 3)} cm³`, s: g(c ** 3), d: [3 * c, c * c, 6 * c * c], x: `${c}³ = ${g(c ** 3)} cm³.` } : { q: `Surface totale d’un cube de ${c} cm d’arête ?`, t: 'num', v: 6 * c * c, a: cm2(6 * c * c), s: g(6 * c * c), d: [c ** 3, 4 * c * c], x: `6 faces de ${c}² = 6 × ${c * c} = ${cm2(6 * c * c)}.` }; }
@@ -68,15 +173,30 @@ export default {
       if (k === 0) { const f = rnd([2, 3, 4, 5]), cube = Math.random() < 0.5; return { q: `On multiplie toutes les longueurs d’un ${cube ? 'cube' : 'carré'} par ${f}. Par combien est multiplié${cube ? ' son volume' : 'e son aire'} ?`, t: 'num', v: cube ? f ** 3 : f * f, a: String(cube ? f ** 3 : f * f), d: [f, cube ? f * f : 2 * f], x: cube ? `Volume × ${f}³ = × ${f ** 3}.` : `Aire × ${f}² = × ${f * f}.` }; }
       if (k === 1) { const p = rnd([10, 20, 30, 50]), a = (1 + p / 100) ** 2 * 100 - 100; return { q: `On augmente les côtés d’un carré de ${p} %. De combien de % augmente son aire ?`, t: 'num', pct: true, v: +a.toFixed(2), a: fr(+a.toFixed(2)) + ' %', s: fr(+a.toFixed(2)), d: [2 * p, p], x: `Coefficient ${fr(1 + p / 100)}, au carré : ${fr(+((1 + p / 100) ** 2).toFixed(4))}, soit + ${fr(+a.toFixed(2))} %.` }; }
       const p = rnd([10, 20, 30, 40, 50]), a = 100 - (1 - p / 100) ** 2 * 100; return { q: `On diminue les côtés d’un carré de ${p} %. De combien de % baisse son aire ?`, t: 'num', pct: true, v: +a.toFixed(2), a: fr(+a.toFixed(2)) + ' %', s: fr(+a.toFixed(2)), d: [2 * p, p], x: `Coefficient ${fr(1 - p / 100)}, au carré : ${fr(+((1 - p / 100) ** 2).toFixed(4))}, soit − ${fr(+a.toFixed(2))} %.` }; },
+    compte: () => { const k = ri(0, 4);
+      if (k === 0) { const n = ri(3, 9), v = n * (n - 1) / 2; return { q: `Dans un triangle, on relie le sommet à des points de la base : il y a ${n} points sur la base, coins compris. Combien de triangles au total ?`, t: 'num', v, a: String(v), d: [n - 1, n * (n + 1) / 2, 2 * n - 3].filter(z => z !== v), x: `Un triangle = 2 points de la base reliés au sommet : ${n} × ${n - 1} ÷ 2 = ${v}.` }; }
+      if (k === 1) { const C = ri(2, 6), L = ri(1, 4), v = C * (C + 1) * L * (L + 1) / 4; return { q: `Une grille de ${C} colonnes sur ${L} ligne${L > 1 ? 's' : ''} de petites cases. Combien de rectangles (carrés compris) ?`, t: 'num', v, a: String(v), d: [C * L, C * (C + 1) / 2 + L * (L + 1) / 2, (C + 1) * (L + 1)].filter(z => z !== v), x: `Un rectangle = 2 traits verticaux parmi ${C + 1} et 2 horizontaux parmi ${L + 1} : ${C * (C + 1) / 2} × ${L * (L + 1) / 2} = ${v}.` }; }
+      if (k === 2) { const n = ri(2, 6), v = n * (n + 1) * (2 * n + 1) / 6; return { q: `Combien de carrés en tout dans un quadrillage de ${n} × ${n} cases ?`, t: 'num', v, a: String(v), d: [n * n, n * n + 1, n * (n + 1) * n * (n + 1) / 4].filter(z => z !== v), x: `Carrés de 1 à ${n} cases de côté : ${Array.from({ length: n }, (_, i) => (n - i) ** 2).join(' + ')} = ${v}.` }; }
+      if (k === 3) { const n = ri(4, 12), v = n * (n - 1) / 2; return { q: `${n} points dont jamais 3 alignés. Combien de segments pour les relier deux à deux ?`, t: 'num', v, a: String(v), d: [n * (n - 1), n * n / 2].filter(z => Number.isInteger(z) && z !== v), x: `Chaque point se relie aux ${n - 1} autres, et chaque segment est compté deux fois : ${n} × ${n - 1} ÷ 2 = ${v}.` }; }
+      const N = ri(5, 12), v = N * (N - 3) / 2; return { q: `Combien de diagonales dans un polygone convexe à ${N} côtés ?`, t: 'num', v, a: String(v), d: [N * (N - 1) / 2, N * (N - 3)].filter(z => z !== v), x: `Chaque sommet se relie aux ${N - 3} sommets non voisins, chaque diagonale comptée deux fois : ${N} × ${N - 3} ÷ 2 = ${v}.` }; },
     pb: P.pb,
   },
   mise: P.mise,
-  intrus: () => { const A = rnd([24, 30, 36, 40, 48, 60, 72]), opts = [];
+  intrus: () => Math.random() < 0.5 ? intrusAire() : intrusTri(),
+};
+
+function intrusTri() {
+  const good = new Set(); while (good.size < 3) good.add(triple(60).join(', '));
+  let bad, l; do { const [a, b, c] = triple(60); l = [a, b, c + rnd([-1, 1, 2])]; bad = l.join(', '); } while (good.has(bad));
+  return { q: 'Trois de ces triangles sont rectangles (côtés en cm). Lequel est l’intrus ?', t: 'qcm', c: shuf([...good, bad]), v: bad, a: bad, x: `${bad} : ${l[0]}² + ${l[1]}² = ${l[0] ** 2 + l[1] ** 2}, mais ${l[2]}² = ${l[2] ** 2}. Les autres sont des triplets (ou leurs multiples) : ${[...good].join(' ; ')}.` };
+}
+function intrusAire() {
+  const A = rnd([24, 30, 36, 40, 48, 60, 72]), opts = [];
     for (let L = 2; L < A; L++) if (A % L === 0 && L > A / L) opts.push(`rectangle ${L} × ${A / L}`);
     for (let D = 2; D <= 2 * A; D++) if ((2 * A) % D === 0 && D > 2 * A / D) opts.push(`losange de diagonales ${D} et ${2 * A / D}`);
     for (let h = 2; h < A; h++) if ((2 * A) % h === 0) { const s = 2 * A / h; if (s >= 5 && s <= 30) { const b = Math.floor(s / 3); opts.push(`trapèze de bases ${s - b} et ${b}, hauteur ${h}`); } }
     const good = shuf(opts).slice(0, 3), kind = ri(0, 1); let bad, why;
     if (kind === 0) { const ds = []; for (let D = 2; D <= A; D++) if (A % D === 0 && D > A / D) ds.push(D); const D = rnd(ds); bad = `losange de diagonales ${D} et ${A / D}`; why = `${D} × ${A / D} ÷ 2 = ${A / 2}`; }
     else { const hs = []; for (let h = 2; h < A; h++) if (A % h === 0 && A / h >= 5) hs.push(h); const h = rnd(hs), s = A / h, b = Math.floor(s / 3); bad = `trapèze de bases ${s - b} et ${b}, hauteur ${h}`; why = `(${s - b} + ${b}) × ${h} ÷ 2 = ${A / 2}`; }
-    return { q: `Trois de ces figures ont une aire de ${A} cm². Laquelle est l’intrus ?`, t: 'qcm', c: shuf([...good.filter(x => x !== bad).slice(0, 3), bad]), v: bad, a: bad, x: `${bad} : ${why} cm², il ne faut pas oublier le ÷ 2.` }; },
-};
+    return { q: `Trois de ces figures ont une aire de ${A} cm². Laquelle est l’intrus ?`, t: 'qcm', c: shuf([...good.filter(x => x !== bad).slice(0, 3), bad]), v: bad, a: bad, x: `${bad} : ${why} cm², il ne faut pas oublier le ÷ 2.` };
+}

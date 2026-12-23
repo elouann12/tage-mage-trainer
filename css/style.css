@@ -157,3 +157,5 @@ textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;backgro
   .ess li{background:#f3f3f3}.pie{background:#fdeceb}.rnode{background:#ffd21f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media(max-width:600px){.revnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(4vw,16px));padding-right:16px}.chipb{flex:none}}
+/* Figures de géométrie dans les cours */
+.fig{display:block;width:100%;max-width:320px;height:auto;margin:14px auto 6px;color:var(--ink)}.fig .s{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.fig .y{stroke:#e0b400;stroke-width:3.5}.fig .h{fill:var(--y);fill-opacity:.6}.fig .k{fill:var(--card);stroke:var(--ink);stroke-width:2}.fig text{fill:var(--mut);font:700 13px Archivo,system-ui,sans-serif}
