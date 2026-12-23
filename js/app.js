@@ -1,4 +1,4 @@
-import { CHAPTERS } from './chapters/index.js';
+import { CHAPTERS, PARTS } from './chapters/index.js';
 import { S, save, replace, reset, today, streak, last7, markDay, xpFor, level, rank, answer, mastery, stars, errList, BADGES, newBadges, srsUpdate, dueList, nextDue, daysUntil, spdRec, speed, GAPS } from './store.js';
 import { methodItem, methodsOf } from './methodes.js';
 import { rnd, shuf, g, fr, esc, check, wrongs, toTest } from './lib.js';
@@ -6,6 +6,8 @@ import { rnd, shuf, g, fr, esc, check, wrongs, toTest } from './lib.js';
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const CH = Object.fromEntries(CHAPTERS.map(c => [c.id, c]));
+const PT = Object.fromEntries(PARTS.map((p, i) => [p.id, { ...p, n: i + 1 }]));
+const partName = c => { const p = PT[c.part]; return p ? (p.id === 'bonus' ? p.title : `Partie ${p.n} · ${p.title}`) : ''; };
 const IDS = CHAPTERS.map(c => c.id);
 const CORE = CHAPTERS.filter(c => !c.bonus);   // chapitres du programme (sans le bonus Alphabet)
 const TEST_N = 15, TEST_MS = 20 * 60000;      // format officiel d’un sous-test : 15 questions en 20 minutes
@@ -56,9 +58,10 @@ function home() {
   ${smartBand()}
   <section class="band revcta"><div class="wrap"><div class="ctabox"><div><h2>Tu reprends après une pause ?</h2><p class="mut">Révision express : l’essentiel et les pièges de tous les chapitres sur une seule page, puis un quiz de 20 questions qui les fait tous tourner.</p></div><div class="row"><a class="btn k" href="#revision">Ouvrir la révision</a><button class="btn y" data-go="mix">Quiz de révision</button></div></div></div></section>
   <section class="band"><div class="wrap">
-    <div class="sh"><h2>Ton parcours</h2><p class="mut">Dans l’ordre du programme AST Prep. Lis le cours, puis joue jusqu’aux 3 étoiles (10/10 au quiz).</p></div>
+    <div class="sh"><h2>Ton parcours</h2><p class="mut">${PARTS.length - 1} grandes parties, des automatismes aux problèmes. Dans chaque chapitre : lis le cours, puis joue jusqu’aux 3 étoiles (10/10 au quiz).</p></div>
+    <nav class="pnav" aria-label="Parties">${PARTS.map(p => `<button class="chipb" data-to="p-${p.id}"><b>${p.id === 'bonus' ? '★' : PT[p.id].n}</b> ${p.title}</button>`).join('')}</nav>
     ${errs ? `<div class="revc"><div><b>${errs} type${errs > 1 ? 's' : ''} de questions à revoir</b><p class="sm mut">Tes erreurs reviennent ici jusqu’à ce que tu y répondes juste.</p></div><button class="btn k" data-go="rev">Réviser mes erreurs</button></div>` : ''}
-    <ol class="track">${CHAPTERS.map(chapRow).join('')}</ol>
+    ${PARTS.map(partBlock).join('')}
   </div></section>
   <section class="band alt"><div class="wrap"><div class="sh row2"><h2>Trophées</h2><a href="#progres">${got.length} / ${BADGES.length} · tout voir</a></div>
     <div class="bdg">${BADGES.slice(0, 8).map(badge).join('')}</div></div></section>`;
@@ -74,6 +77,11 @@ function smartBand() {
     <div class="card pad"><h2>Test chronométré</h2><p class="sm mut">15 questions en 20 minutes, comme un sous-test.${last ? ` Dernier : ${last.ok}/${last.n} le ${dateFr(last.d)}.` : ''}</p><a class="btn k" href="#test">Préparer un test</a></div>
   </div></section>`;
 }
+function partBlock(p) {
+  const cs = p.list, full = cs.filter(c => stars(c.id) === 3).length, ms = cs.map(c => mastery(c.id)).filter(m => m !== null), avg = ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length) : null;
+  return `<section class="part" id="p-${p.id}"><div class="ph"><span class="pn">${p.id === 'bonus' ? '★' : PT[p.id].n}</span><div><p class="sm mut">${p.id === 'bonus' ? 'Bonus' : 'Partie ' + PT[p.id].n} · ${cs.length} chapitre${cs.length > 1 ? 's' : ''}${avg !== null ? ` · maîtrise ${avg} %` : ''}${full ? ` · ${full} à 3 étoiles` : ''}</p><h3>${p.title}</h3><p class="sm mut">${p.sub}</p></div></div>
+  <ol class="track">${cs.map(chapRow).join('')}</ol></section>`;
+}
 function chapRow(c) {
   const st = stars(c.id), m = mastery(c.id);
   return `<li class="tr ${st ? 'lit' : ''} ${st === 3 ? 'full' : ''}"><a class="node" href="#${c.id}" aria-label="${c.label}">${c.short}</a>
@@ -88,7 +96,7 @@ function badge([id, name, how]) { const d = S.badges[id]; return `<div class="ba
 function chapter(c, tab) {
   const m = mastery(c.id), e = errList(c.id).length;
   app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back" href="#accueil">← Parcours</a>
-    <p class="sm">${c.label} · ${c.tag}</p><h1>${c.title}</h1><p class="lead">${c.intro}</p>
+    <p class="sm">${c.label} · ${partName(c)}</p><h1>${c.title}</h1><p class="lead">${c.intro}</p>
     <div class="chs">${starRow(stars(c.id))}<span>${m === null ? 'Pas encore joué' : `Maîtrise ${m} %`}</span>${e ? `<span>${e} erreur${e > 1 ? 's' : ''} à revoir</span>` : ''}${S.srs[c.id] ? `<span>Prochaine révision : ${dueTxt(S.srs[c.id].due)}</span>` : ''}</div>
     <div class="tabs" role="tablist"><a role="tab" href="#${c.id}" aria-selected="${tab !== 'jeux'}">Cours</a><a role="tab" href="#${c.id}-jeux" aria-selected="${tab === 'jeux'}">Jeux</a></div></div></section>
   <section class="band"><div class="wrap">${tab === 'jeux' ? gamesGrid(c) : lesson(c)}</div></section>`);
@@ -343,11 +351,11 @@ function revision() {
   <p class="lead">Tout le programme en un coup d’œil : l’essentiel et les pièges de chaque chapitre. Relis une fiche à voix haute, puis fais ses 5 questions pour vérifier que ça revient.</p>
   <div class="row l noprint"><button class="btn y" data-go="mix">Quiz de révision · 20 questions, tous chapitres</button><button class="btn" data-print>Imprimer ou enregistrer en PDF</button></div>
   <div class="revnav noprint">${CHAPTERS.map(c => `<button class="chipb" data-to="r-${c.id}"><b>${c.short}</b> ${c.title}</button>`).join('')}</div></div></section>
-  <section class="band"><div class="wrap revgrid">${CHAPTERS.map(c => `<article class="rev" id="r-${c.id}">
+  <section class="band"><div class="wrap">${PARTS.map(p => `<h2 class="rph">${p.id === 'bonus' ? p.title : `Partie ${PT[p.id].n} · ${p.title}`}</h2><div class="revgrid">${p.list.map(c => `<article class="rev" id="r-${c.id}">
     <div class="revh"><span class="rnode">${c.short}</span><div><p class="sm mut">${c.label} · ${c.tag}</p><h2>${c.title}</h2></div></div>
     <ul class="ess">${(c.essentiel || []).map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join('')}</ul>
     ${c.pieges?.length ? `<div class="pie"><b>Pièges</b><ul>${c.pieges.map(p => `<li>${p}</li>`).join('')}</ul></div>` : ''}
-    <div class="row l noprint"><button class="btn k sm" data-q5="${c.id}">5 questions</button><a class="btn sm" href="#${c.id}">Cours complet</a></div></article>`).join('')}</div></section>`);
+    <div class="row l noprint"><button class="btn k sm" data-q5="${c.id}">5 questions</button><a class="btn sm" href="#${c.id}">Cours complet</a></div></article>`).join('')}</div>`).join('')}</div></section>`);
 }
 function testPage() {
   const played = CORE.filter(c => S.chap[c.id]).length, hist = S.tests.slice(-10).reverse();

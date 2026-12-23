@@ -176,3 +176,10 @@ textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;backgro
 .prio{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--tipb)}
 @media(max-width:600px){.sr{grid-template-columns:minmax(0,1fr) 6.5em;row-gap:2px}.sr>span:first-child{grid-column:1/-1}.sr.sh>span:first-child{display:none}.sr.s2{grid-template-columns:minmax(0,1fr) auto}.thist li{grid-template-columns:6.5em 1fr 3.2em}.thist li>span:last-child{grid-column:1/-1}}
 @media (prefers-color-scheme:dark){.mid{color:#ffc34d}}:root[data-theme=dark] .mid{color:#ffc34d}:root[data-theme=light] .mid{color:#b07800}
+/* Grandes parties du parcours */
+.pnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
+.part{margin-top:30px;scroll-margin-top:84px}.part:first-of-type{margin-top:8px}.ph{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px;padding:14px 16px;border-radius:16px;background:var(--asph);color:#f2f2ef;max-width:900px;border:1px solid var(--line)}.ph h3{margin:2px 0 2px;font-size:22px}.ph p{margin:0}.ph .mut{color:#b9bbc1}
+.pn{flex:none;width:44px;height:44px;border-radius:12px;background:var(--y);color:var(--yi);display:grid;place-items:center;font-weight:800;font-size:20px;font-stretch:118%}
+.rph{margin:34px 0 14px;padding-bottom:6px;border-bottom:3px solid var(--y);display:inline-block}.rph:first-child{margin-top:0}
+@media(max-width:600px){.pnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(4vw,16px));padding-right:16px}.pnav .chipb{flex:none}}
+@media print{.rph{display:block;margin-top:14px}}
