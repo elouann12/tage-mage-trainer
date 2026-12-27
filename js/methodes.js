@@ -91,8 +91,9 @@ const BY = Object.fromEntries(M.map(m => [m.id, m]));
 export const methodsOf = ch => M.filter(m => m.ch === ch);
 
 // Construit une question : 5 choix comme au TAGE MAGE, dont 2 de la même famille quand c'est possible.
-export function methodItem(only) {
-  const pool = only ? M.filter(m => m.ch === only) : M, m = rnd(pool.length ? pool : M);
+// id : pour reposer une méthode précise (carnet d'erreurs de la séance du jour), avec un nouvel énoncé.
+export function methodItem(only, id) {
+  const pool = only ? M.filter(m => m.ch === only) : M, m = (id && BY[id]) || rnd(pool.length ? pool : M);
   const same = shuf(M.filter(x => x.grp === m.grp && x.id !== m.id)).slice(0, 2);
   const rest = shuf(M.filter(x => x.id !== m.id && !same.includes(x))).slice(0, 4 - same.length);
   const c = shuf([m, ...same, ...rest].map(x => x.label));

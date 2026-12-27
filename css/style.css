@@ -183,3 +183,20 @@ textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;backgro
 .rph{margin:34px 0 14px;padding-bottom:6px;border-bottom:3px solid var(--y);display:inline-block}.rph:first-child{margin-top:0}
 @media(max-width:600px){.pnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(4vw,16px));padding-right:16px}.pnav .chipb{flex:none}}
 @media print{.rph{display:block;margin-top:14px}}
+
+/* Séance du jour */
+.hdr nav a svg{width:18px;height:18px;vertical-align:-4px}
+@media(max-width:700px){.dsk{display:none}}
+.jgo.hot{border:2px solid var(--y);background:var(--tipb)}.jgo h2{margin-top:0}
+.chip.wk{border-color:var(--ko)}a.chip{text-decoration:none;color:inherit}.chips.jl{margin:6px 0 12px}
+.jsteps{list-style:none;padding:0;margin:10px 0 12px;display:grid;gap:12px}.jsteps li{display:flex;gap:12px;align-items:flex-start}.jsteps p{margin:2px 0 0}
+.jn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--y);color:var(--yi);display:grid;place-items:center;font-weight:800}
+.ctx{font-size:14px;color:var(--mut);margin:0 0 10px;font-weight:600}.jask{margin:8px 0 0}
+.jopen{display:grid;gap:8px;justify-items:center;text-align:center;max-width:640px;margin:0 auto}
+.jans{max-width:640px;margin:0 auto;padding:14px 18px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:18px}.jans p{margin:0}.jans .sm{margin-bottom:4px}
+.jfc{justify-content:center;margin-top:12px}
+.jint{max-width:640px;margin:0 auto}.jint .card h2{margin:2px 0 6px}
+.jsc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 16px}.jsc>div{padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}.jsc b{font-size:28px;font-weight:800;font-stretch:118%}
+.thist.jh li{grid-template-columns:7.5em 1fr 1fr auto}
+@media(max-width:600px){.thist.jh li{grid-template-columns:1fr 1fr;row-gap:2px}.thist.jh li>span:first-child{grid-column:1/-1;font-weight:700}.jsc b{font-size:22px}}
+.din{font:inherit;margin-top:6px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}

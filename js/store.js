@@ -8,10 +8,12 @@ const BASE = () => ({
   // Ajouts (déc. 2026) : révision espacée, temps de réponse, tests chronométrés.
   // Champs nouveaux avec valeur par défaut : une ancienne progression se charge sans perte.
   srs: {}, spd: {}, tests: [],
+  // Séance du jour (déc. 2026) : nombre de séances, historique, carnet d'erreurs, cartes de cours vues, séance en cours.
+  daily: { n: 0, hist: [], q: [], cs: {}, cur: null },
 });
 function load() {
   const d = BASE();
-  try { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); if (t) return { ...d, ...t, set: { ...d.set, ...t.set }, stats: { ...d.stats, ...t.stats } }; } catch (e) { /* stockage indisponible */ }
+  try { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); if (t) return { ...d, ...t, set: { ...d.set, ...t.set }, stats: { ...d.stats, ...t.stats }, daily: { ...d.daily, ...t.daily } }; } catch (e) { /* stockage indisponible */ }
   return d;
 }
 export const S = load();
@@ -24,6 +26,12 @@ const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0
 export const today = () => key(new Date());
 export const inDays = k => { const d = new Date(); d.setDate(d.getDate() + k); return key(d); };
 export const daysUntil = k => Math.round((new Date(k + 'T12:00') - new Date(today() + 'T12:00')) / 864e5);
+// Séances du jour faites d'affilée (aujourd'hui compris s'il est fait, sinon jusqu'à hier).
+export function dailyStreak(s = S) {
+  const set = new Set((s.daily?.hist || []).map(h => h.d)); let n = 0, i = set.has(today()) ? 0 : 1;
+  while (set.has(inDays(-i))) { n++; i++; }
+  return n;
+}
 export function streak() {
   const set = new Set(S.days); const d = new Date(); let n = 0;
   if (!set.has(key(d))) { d.setDate(d.getDate() - 1); if (!set.has(key(d))) return 0; }
@@ -75,7 +83,9 @@ export const BADGES = [
   ['cent', 'Centurion', '100 bonnes réponses', s => s.stats.ok >= 100],
   ['mille', 'Moteur rodé', '1 000 bonnes réponses', s => s.stats.ok >= 1000],
   ['mecano', 'Mécano', 'Corriger 20 erreurs', s => s.stats.fixed >= 20],
-  ['defi7', 'Fidèle au défi', 'Réussir 7 défis du jour', s => s.defis >= 7],
+  ['jour1', 'Premier rendez-vous', 'Terminer une séance du jour', s => (s.daily?.hist || []).length >= 1],
+  ['jour7', 'Rituel', '7 séances du jour d’affilée', s => dailyStreak(s) >= 7],
+  ['defi7', 'Fidèle au poste', 'Réussir 7 séances du jour à 70 % ou plus', s => s.defis >= 7],
   ['test1', 'Grille de départ', 'Terminer un test chronométré', s => (s.tests || []).length >= 1],
   ['test12', 'Sous pression', '12/15 ou plus à un test chronométré', s => (s.tests || []).some(t => t.ok >= 12)],
   ['methode', 'Stratège', '10/10 à « Quelle méthode ? » (tous chapitres)', s => (s.best['meth:methode'] ?? 0) >= 100],

@@ -6,15 +6,16 @@ Plateforme d'entraînement aux automatismes du TAGE MAGE : un cours et des mini-
 
 ## Ce qu'il y a dedans
 
+- **Séance du jour** (`#jour`, logique dans `js/jour.js`) : 30 minutes en 3 étapes. 1) Cours : 8 cartes tirées des règles et des « Teste-toi » des cours (on se rappelle la règle avant de voir les 5 choix). 2) Quelle méthode ? : 6 énoncés. 3) Test : 15 questions à 5 choix en 20 minutes, correction à la fin. Les chapitres tournent par groupes de 5 (tout le programme en 5 séances), les 2 points faibles s'ajoutent (maîtrise, erreurs, révision due, vitesse). Carnet d'erreurs : une question ratée revient le lendemain puis 3 jours après, avec d'autres nombres (9 au plus par séance). La séance est gardée si on quitte ; le chrono du test continue. Date d'examen facultative dans les Réglages (compte à rebours).
 - **Parcours** : 7 grandes parties définies dans `js/chapters/index.js` (`PARTS`), chapitres numérotés automatiquement dans cet ordre : 1 Automatismes de calcul (calcul mental, relatifs, fractions, carrés & cubes, racines, puissances) ; 2 Nombres entiers (divisibilité, premiers, PGCD & PPCM) ; 3 Proportionnalité et pourcentages (produit en croix, pourcentages, rapports) ; 4 Équations (1er degré, systèmes, inéquations, second degré) ; 5 Problèmes concrets (vitesse, contenance, productivité, suites) ; 6 Géométrie ; 7 Dénombrement et probabilités ; bonus Alphabet.
 - **Cours** : règles, astuces, pièges et « Teste-toi » à révéler.
 - **Jeux** : Quiz (10 questions corrigées), Contre-la-montre (60 s), Vrai ou faux (45 s), Paires, Trouve l'intrus, Mise en équation (traduire un problème écrit), Quelle méthode ? (reconnaître l'outil sans calculer, banque d'énoncés dans `js/methodes.js`).
-- **Révision espacée** : chaque chapitre joué est replanifié (1, 3, 7, 14, 30, 60 jours si réussi à 80 % ou plus, le lendemain sous 60 %). L'accueil propose la « Révision du jour ».
+- **Révision espacée** : chaque chapitre joué est replanifié (1, 3, 7, 14, 30, 60 jours si réussi à 80 % ou plus, le lendemain sous 60 %). L'accueil propose la « Révision espacée ».
 - **Test chronométré** (`#test`) : 15 questions à 5 choix en 20 minutes, navigation libre, correction à la fin. Barème : celui du site officiel (page « Comprendre son score », vérifiée le 23/12/2026) qui n'applique pas de pénalité aux mauvaises réponses ; le score affiché est le nombre de bonnes réponses.
 - **Progrès** (`#progres`) : tableau de vitesse (temps médian des 40 dernières réponses par chapitre), planning de révision, trophées.
 - **Révision express** : l’essentiel et les pièges de tous les chapitres sur une page imprimable, un quiz de 20 questions qui fait tourner tous les chapitres, et 5 questions rapides par chapitre.
-- **Défi du jour** (XP doublés une fois par jour) et **Révision des erreurs** (chaque type de question raté revient jusqu'à ce qu'on y réponde juste).
-- **Progression** dans le navigateur (localStorage, clé `tmt-v1`), avec export / import par code dans les Réglages. Les champs `srs`, `spd` et `tests` ont été ajoutés avec une valeur par défaut : une ancienne sauvegarde se charge sans perte.
+- **Révision des erreurs** (chaque type de question raté revient jusqu'à ce qu'on y réponde juste).
+- **Progression** dans le navigateur (localStorage, clé `tmt-v1`), avec export / import par code dans les Réglages. Les champs `srs`, `spd`, `tests` et `daily` ont été ajoutés avec une valeur par défaut : une ancienne sauvegarde se charge sans perte.
 
 ## Structure
 
@@ -22,6 +23,7 @@ Plateforme d'entraînement aux automatismes du TAGE MAGE : un cours et des mini-
 index.html            coquille de la page
 css/style.css         tout le style
 js/app.js             routeur, écrans, moteur des jeux
+js/jour.js            séance du jour : rotation, cartes de cours, carnet d'erreurs
 js/store.js           XP, niveaux, séries, erreurs, records, trophées
 js/lib.js             outils (formatage français, vérification des réponses…)
 js/chapters/index.js  ordre des chapitres
