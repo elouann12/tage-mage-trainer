@@ -215,3 +215,23 @@ textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;backgro
 .cmr{list-style:none;padding:0;margin:0;display:grid;gap:12px}.cmr li{display:flex;gap:14px;align-items:flex-start}.cmr li>b{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:var(--y);color:var(--yi);font-weight:800;font-size:18px}
 .hero .back{color:#c9cbd0}.hero h1{margin-bottom:16px}.land h1{margin-bottom:8px}
 .cmg{margin-bottom:16px}.cmg h3{margin:18px 0 6px}
+
+/* Code couleur : jaune pour le Calcul (par défaut), rouge pour les Conditions minimales */
+:root{--cmr:#d42a22}
+[data-sub=cm]{--y:#d42a22;--yi:#fff;--tipb:#fdeceb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) [data-sub=cm]{--y:#e0443b;--tipb:#2c1716}}
+:root[data-theme=dark] [data-sub=cm]{--y:#e0443b;--tipb:#2c1716}
+[data-sub=cm] :is(.pills,.stars,.badge,.fl){--y:#ffd21f;--yi:#141518}
+[data-sub=cm] .hdr nav a[aria-current]{background:var(--y);color:#fff}[data-sub=calc] .hdr nav a[aria-current]{background:var(--y);color:var(--yi)}
+[data-sub=cm] .scale i.now{background:var(--ink)}
+[data-sub=cm] .defi .sm{color:#ffe3e1}[data-sub=cm] .defi .btn.y{color:#b3201a}
+[data-sub=cm] .node,[data-sub=cm] .rnode{font-size:16px}
+.door.dr{background:var(--cmr);color:#fff}.dr .tiles i{background:#fff;color:var(--cmr)}.btn.dw{background:#fff;color:#b3201a;border-color:#fff}
+.cmh{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px}@media(max-width:860px){.cmh{grid-template-columns:1fr}}.cmh h2{margin:0}.cmh .btn{align-self:flex-start;margin-top:auto}
+.cmmemo{margin-top:28px;max-width:900px}
+.q .cmi{display:flex;gap:12px;text-align:left;font-weight:500;font-size:.86em;font-stretch:100%;letter-spacing:0;margin:12px auto 0;max-width:640px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-wrap:wrap}.q .cmi b{color:var(--y);flex:none}
+.q .cma{display:block;font-weight:500;font-size:.78em;font-stretch:100%;letter-spacing:0;color:var(--mut);margin-top:14px}
+.cmx{max-width:640px;margin:0 auto 12px;text-align:left}
+.eq .cmi{display:block;font-weight:500;margin-top:4px}
+[data-sub=cm] .tip{border-color:var(--ink);background:var(--bg)}
+@media(max-width:380px){.hdr nav a{font-size:14.5px;padding:10px 6px}}
