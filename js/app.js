@@ -41,19 +41,55 @@ function badges() { newBadges(IDS).forEach(n => toast(`<b>Trophée débloqué</b
 /* ---------- Barre du haut ---------- */
 function topbar() {
   const L = level(S.xp), st = streak(), h = location.hash.slice(1) || 'accueil';
-  const nav = [['accueil', 'Parcours'], ['jour', 'Séance<span class="dsk"> du jour</span>'], ['revision', 'Fiches'], ['test', 'Test'], ['progres', 'Progrès'], ['reglages', ICON.gear + '<span class="dsk"> Réglages</span>']];
+  const gear = ['reglages', ICON.gear + '<span class="dsk"> Réglages</span>'];
+  const nav = !location.hash || h === 'accueil' || h === 'conditions' ? [['calcul', 'Calcul'], ['conditions', 'Conditions minimales'], ['progres', 'Progrès'], gear] : [['calcul', 'Parcours'], ['jour', 'Séance<span class="dsk"> du jour</span>'], ['revision', 'Fiches'], ['test', 'Test'], ['progres', 'Progrès'], gear];
   $('#tb').innerHTML = `<a class="brand" href="#accueil"><span class="flag" aria-hidden="true"></span><span>Circuit <b>TAGE MAGE</b></span></a>
   <nav aria-label="Navigation">${nav.map(([k, l]) => `<a href="#${k}" ${h === k ? 'aria-current="page"' : ''}${k === 'reglages' ? ' aria-label="Réglages"' : ''}>${l}</a>`).join('')}</nav>
   <div class="pills"><span class="pill fl" title="Jours d’affilée">${ICON.flame}${st}</span><span class="pill lv" title="${g(S.xp)} XP">Niv. ${L}</span></div>`;
 }
 
-/* ---------- Accueil ---------- */
+/* ---------- Accueil : le choix du sous-test ---------- */
+function landing() {
+  const ms = CORE.map(c => mastery(c.id)).filter(m => m !== null), avg = ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length) : null;
+  const jc = curJ(), jd = S.daily.hist.some(h => h.d === today()), ex = S.set.exam, jx = ex ? daysUntil(ex) : null;
+  app.innerHTML = nb(`<section class="band hero land"><div class="wrap">
+  <h1>Révision TAGE MAGE</h1><p class="lead">Choisis le sous-test que tu veux travailler.${jx !== null && jx >= 0 ? ` <b>J − ${jx}</b> avant l’examen.` : ''}</p>
+  <div class="doors">
+    <article class="door dy"><div class="tiles" aria-hidden="true"><i>%</i><i>÷</i><i>√</i><i>π</i><i>x²</i></div><h2>Calcul</h2>
+      <p>${CORE.length} chapitres de cours et de jeux, la séance du jour, les fiches et les tests chronométrés.</p>
+      <p class="sm">${avg === null ? 'Pas encore commencé' : `${ms.length} chapitre${ms.length > 1 ? 's' : ''} travaillé${ms.length > 1 ? 's' : ''} · maîtrise ${avg} %`}</p>
+      <div class="row"><a class="btn dk" href="#calcul">Ouvrir le calcul</a><a class="btn dl" href="#jour">${jc ? 'Reprendre ma séance' : jd ? 'Séance du jour faite' : 'Séance du jour'}</a></div></article>
+    <article class="door"><div class="tiles" aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i><i>E</i></div><h2>Conditions minimales</h2>
+      <p>Décider si les informations suffisent pour répondre, sans forcément faire le calcul.</p>
+      <p class="sm">Les chapitres s’ajoutent au fil de tes cours</p>
+      <div class="row"><a class="btn y" href="#conditions">Ouvrir les conditions minimales</a></div></article>
+  </div></div></section>`);
+}
+
+/* ---------- Conditions minimales ---------- */
+function conditions() {
+  const REP = [['A', 'L’info (1) suffit seule', 'l’info (2) seule ne suffit pas'], ['B', 'L’info (2) suffit seule', 'l’info (1) seule ne suffit pas'], ['C', 'Il faut les deux ensemble', 'aucune ne suffit seule'], ['D', 'Chacune suffit seule', 'l’info (1) comme l’info (2)'], ['E', 'Même ensemble, ça ne suffit pas', 'plusieurs réponses restent possibles']];
+  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back" href="#accueil">← Accueil</a><h1>Conditions minimales</h1>
+  <p class="lead">Une question, deux informations. On ne te demande pas la réponse : on te demande quelles informations suffisent pour la trouver à coup sûr.</p></div></section>
+  <section class="band"><div class="wrap cmg">
+   <article class="blk"><h2>Les 5 réponses, toujours les mêmes</h2><ul class="cmr">${REP.map(([l, a, b]) => `<li><b>${l}</b><span><strong>${a}</strong><br><span class="mut">${b}</span></span></li>`).join('')}</ul></article>
+   <article class="blk"><h2>Dans quel ordre réfléchir</h2><ol class="jsteps">
+    <li><span class="jn">1</span><div><b>L’info (1) seule.</b><p class="mut">Elle suffit : il reste A ou D. Sinon : B, C ou E.</p></div></li>
+    <li><span class="jn">2</span><div><b>L’info (2) seule, en oubliant la (1).</b><p class="mut">Tu peux alors conclure A, B ou D. Si aucune des deux ne suffit : C ou E.</p></div></li>
+    <li><span class="jn">3</span><div><b>Les deux ensemble, seulement si aucune ne suffit.</b><p class="mut">Une seule réponse possible : C. Plusieurs : E.</p></div></li></ol>
+    <h3>Un exemple</h3><p>Combien vaut l’entier n ?<br>(1) n² = 49<br>(2) n est positif</p>
+    <button class="btn" data-reveal>Voir la réponse</button><div hidden><p>L’info (1) laisse deux valeurs, 7 et −7. L’info (2) en laisse une infinité. Ensemble, il ne reste que 7 : <b>réponse C</b>.</p></div></article>
+  </div>
+  <div class="wrap"><div class="card pad"><h2>Chapitres</h2><p class="mut">Aucun chapitre pour l’instant. Ils apparaîtront ici dans l’ordre de tes cours, avec leurs exercices.</p><p class="mut">En attendant, les notions de calcul servent directement dans ce sous-test.</p><a class="btn" href="#revision">Revoir les fiches de calcul</a></div></div></section>`);
+}
+
+/* ---------- Calcul : tableau de bord et parcours ---------- */
 function home() {
   const L = level(S.xp), cur = S.xp - xpFor(L), need = xpFor(L + 1) - xpFor(L), st = streak(), errs = errList().length;
   const jc = curJ(), jd = S.daily.hist.some(h => h.d === today()), jp = jc ? jc.plan : plan();
   const got = BADGES.filter(b => S.badges[b[0]]);
   app.innerHTML = `
-  <section class="band hero"><div class="wrap hg">
+  <section class="band hero"><div class="wrap"><a class="back" href="#accueil">← Accueil</a><h1>Calcul</h1></div><div class="wrap hg">
     <div class="hc lvl"><p class="sm">${rank(L)}</p><p class="hbig">Niveau ${L}</p><div class="xpbar"><i style="width:${cur / need * 100}%"></i></div><p class="sm">${g(S.xp)} XP · encore ${g(need - cur)} pour le niveau ${L + 1}</p></div>
     <div class="hc stk"><div class="fl">${ICON.flame}<span class="hbig">${st}</span></div><p class="sm">jour${st > 1 ? 's' : ''} d’affilée${st ? '' : ' : lance une session aujourd’hui'}</p><div class="week">${last7().map(d => `<span class="${S.days.includes(d.k) ? 'on' : ''} ${d.k === today() ? 'td' : ''}" title="${d.l}">${d.l.slice(0, 2)}</span>`).join('')}</div></div>
     <div class="hc defi"><p class="sm">Séance du jour · 30 min</p><h2>${jc ? `En cours : étape ${Math.min(jc.step, 2) + 1} sur 3` : jd ? 'Séance faite aujourd’hui' : 'Cours, méthode, puis test de 15 questions'}</h2><p class="sm">${jp.rot.map(id => CH[id].title).join(', ')}${jp.weak.length ? ' + tes points faibles' : ''}</p><a class="btn y" href="#jour">${jc ? 'Reprendre la séance' : jd ? 'Voir ma séance' : 'Commencer la séance'}</a></div>
@@ -98,7 +134,7 @@ function badge([id, name, how]) { const d = S.badges[id]; return `<div class="ba
 /* ---------- Chapitre : cours et jeux ---------- */
 function chapter(c, tab) {
   const m = mastery(c.id), e = errList(c.id).length;
-  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back" href="#accueil">← Parcours</a>
+  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back" href="#calcul">← Calcul</a>
     <p class="sm">${c.label} · ${partName(c)}</p><h1>${c.title}</h1><p class="lead">${c.intro}</p>
     <div class="chs">${starRow(stars(c.id))}<span>${m === null ? 'Pas encore joué' : `Maîtrise ${m} %`}</span>${e ? `<span>${e} erreur${e > 1 ? 's' : ''} à revoir</span>` : ''}${S.srs[c.id] ? `<span>Prochaine révision : ${dueTxt(S.srs[c.id].due)}</span>` : ''}</div>
     <div class="tabs" role="tablist"><a role="tab" href="#${c.id}" aria-selected="${tab !== 'jeux'}">Cours</a><a role="tab" href="#${c.id}-jeux" aria-selected="${tab === 'jeux'}">Jeux</a></div></div></section>
@@ -332,7 +368,7 @@ function jourPage() {
   const D = S.daily, cur = curJ(), done = D.hist.some(h => h.d === today()), p = cur ? cur.plan : plan(), st = dailyStreak();
   const due = qDue().length, later = qLater().length, ex = S.set.exam, jx = ex ? daysUntil(ex) : null, hist = D.hist.slice(-10).reverse(), nxt = groupOf(D.n);
   const tot = STEPS.reduce((s, x) => s + x.min, 0), off = done && !cur;
-  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back" href="#accueil">← Parcours</a><h1>Séance du jour</h1>
+  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back" href="#calcul">← Calcul</a><h1>Séance du jour</h1>
   <p class="lead">Environ ${tot} minutes chaque jour. D’abord des calculs directs sur les notions du jour, puis des problèmes où tu choisis l’outil avant de faire le calcul, enfin un test de 15 questions dans le temps d’un sous-test. Les chapitres tournent et tes erreurs reviennent jusqu’à ce qu’elles soient acquises.</p>
   <div class="chs">${st ? `<span>${plural(st, 'séance')} d’affilée</span>` : ''}${jx !== null && jx >= 0 ? `<span>J − ${jx} avant le TAGE MAGE</span>` : ''}<span>${plural(D.n, 'séance')} au total</span></div></div></section>
   <section class="band"><div class="wrap narrow">
@@ -444,7 +480,7 @@ function jourDone(ok, n, blank, dur, xpT) {
   const byCh = {}; for (const it of [...ce.filter(e => !e.r.ok).map(e => e.it), ...me.map(e => e.it), ...R.res.filter(r => !r.ok).map(r => r.it)]) byCh[it.ch] = (byCh[it.ch] || 0) + 1;
   const top = Object.entries(byCh).filter(([id]) => CH[id]).sort((a, b) => b[1] - a[1]), st = dailyStreak(), tomorrow = qDue().length + qLater().filter(e => daysUntil(e.due) <= 1).length;
   const vd = (ok >= 12 ? 'Très bon test. Garde ce rythme : c’est la régularité qui fait monter le score.' : ok >= 9 ? 'Test correct. Tes erreurs reviennent demain avec d’autres nombres : relis d’ici là les chapitres listés ci-dessous.' : 'Test difficile, c’est normal au début. Relis les chapitres listés ci-dessous : leurs questions reviennent demain avec d’autres nombres.')
-    + (co / cn < 0.6 ? ' Sur les calculs directs, plusieurs notions ne sont pas revenues : relis leurs fiches (onglet Fiches).' : '') + (mm / mn < 0.6 ? ' Pour mieux reconnaître les types de problèmes, refais un « Quelle méthode ? » depuis l’accueil.' : mc / mn < 0.6 ? ' Tu reconnais l’outil mais le calcul coince : refais les exercices des chapitres listés, en écrivant chaque étape.' : '');
+    + (co / cn < 0.6 ? ' Sur les calculs directs, plusieurs notions ne sont pas revenues : relis leurs fiches (onglet Fiches).' : '') + (mm / mn < 0.6 ? ' Pour mieux reconnaître les types de problèmes, refais un « Quelle méthode ? » depuis la page Calcul.' : mc / mn < 0.6 ? ' Tu reconnais l’outil mais le calcul coince : refais les exercices des chapitres listés, en écrivant chaque étape.' : '');
   const txt = s => String(s).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   R.bilan = `Bilan séance du jour · Circuit TAGE MAGE · ${new Date().toLocaleDateString('fr-FR')}\nChapitres : ${C.plan.rot.map(id => CH[id].title).join(', ')}${C.plan.weak.length ? ' + points faibles : ' + C.plan.weak.map(id => CH[id].title).join(', ') : ''}\nCours appliqué ${co}/${cn} · Méthode ${mm}/${mn} · Calcul ${mc}/${mn} · Test ${ok}/${n}${blank ? ` (${blank} sans réponse)` : ''} en ${mmss(dur)} · séance ${mmss(total * 1000)}\n`
     + (ce.length ? 'Cours appliqué, à revoir :\n' + ce.map(({ it, r }) => `- [${CH[it.ch].title}] ${txt(it.q)} → ${txt(it.a)}${r.ok ? ' (juste avec le rappel du cours)' : ''}`).join('\n') + '\n' : '')
@@ -489,7 +525,7 @@ function finish() {
   const vd = R.game === 'paires' ? (R.miss ? `${R.miss} erreur${R.miss > 1 ? 's' : ''} d’association : refais la série pour la boucler sans faute.` : 'Sans faute. Vise moins de 30 secondes.') : verdict(pct, avg, n);
   const ans = r => r.val === true ? 'Oui' : r.val === false ? 'Non' : r.val;
   R.bilan = `Bilan Circuit TAGE MAGE · ${new Date().toLocaleDateString('fr-FR')}\n${title()}\nScore : ${ok}/${n} (${pct} %) · durée ${mmss(dur)}${avg ? ` · ${fr(avg.toFixed(1))} s par question` : ''}\n` + (uniq.length ? 'Erreurs :\n' + uniq.map(r => `- ${r.it.q.replace(/<[^>]+>/g, '')} : répondu ${String(ans(r)).replace(/<[^>]+>/g, '')}, attendu ${String(r.it.a).replace(/<[^>]+>/g, '')}`).join('\n') : 'Aucune erreur') + `\nVerdict : ${vd}`;
-  const back = R.src.n || R.src.kind === 'mix' ? '#revision' : R.src.kind === 'chap' ? `#${R.src.id}-jeux` : '#accueil';
+  const back = R.src.n || R.src.kind === 'mix' ? '#revision' : R.src.kind === 'chap' ? `#${R.src.id}-jeux` : '#calcul';
   $('#stage').innerHTML = nb(`<div class="sum"><div class="finish" aria-hidden="true"></div>
   <div class="sumhead"><div class="big">${R.game === 'paires' ? mmss(dur) : `${ok}<small>/${n}</small>`}</div>
   <div><p class="xpg">+${xp} XP</p>${st !== null ? starRow(st) : ''}<p class="mut">${R.game === 'paires' ? `${R.pairs.length} paires · ${R.miss} erreur${R.miss > 1 ? 's' : ''}` : `${pct} % de réussite${avg ? ` · ${fr(avg.toFixed(1))} s par question` : ''}`}</p>${rec ? `<p class="rec">${rec}</p>` : ''}</div></div>
@@ -500,7 +536,7 @@ function finish() {
 
 /* ---------- Trophées et réglages ---------- */
 function revision() {
-  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back noprint" href="#accueil">← Parcours</a><h1>Révision express</h1>
+  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back noprint" href="#calcul">← Calcul</a><h1>Révision express</h1>
   <p class="lead">Tout le programme en un coup d’œil : l’essentiel et les pièges de chaque chapitre. Relis une fiche à voix haute, puis fais ses 5 questions pour vérifier que ça revient.</p>
   <div class="row l noprint"><button class="btn y" data-go="mix">Quiz de révision · 20 questions, tous chapitres</button><button class="btn" data-print>Imprimer ou enregistrer en PDF</button></div>
   <div class="revnav noprint">${CHAPTERS.map(c => `<button class="chipb" data-to="r-${c.id}"><b>${c.short}</b> ${c.title}</button>`).join('')}</div></div></section>
@@ -512,7 +548,7 @@ function revision() {
 }
 function testPage() {
   const played = CORE.filter(c => S.chap[c.id]).length, hist = S.tests.slice(-10).reverse();
-  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back" href="#accueil">← Parcours</a><h1>Test chronométré</h1>
+  app.innerHTML = nb(`<section class="band chd"><div class="wrap"><a class="back" href="#calcul">← Calcul</a><h1>Test chronométré</h1>
   <p class="lead">Le format d’un sous-test du TAGE MAGE : 15 questions à choix multiple en 20 minutes, soit 80 secondes par question en moyenne. Pas de correction avant la fin.</p></div></section>
   <section class="band"><div class="wrap narrow">
    <div class="card pad"><h2>Les règles</h2><ul class="rl">
@@ -561,7 +597,9 @@ function route() {
   else if (h === 'test') testPage();
   else if (h === 'jour') jourPage();
   else if (h === 'reglages') settings();
-  else { const tab = h.endsWith('-jeux') ? 'jeux' : 'cours', id = h.replace(/-jeux$/, ''); if (CH[id]) chapter(CH[id], tab); else home(); }
+  else if (h === 'calcul') home();
+  else if (h === 'conditions') conditions();
+  else { const tab = h.endsWith('-jeux') ? 'jeux' : 'cours', id = h.replace(/-jeux$/, ''); if (CH[id]) chapter(CH[id], tab); else landing(); }
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);

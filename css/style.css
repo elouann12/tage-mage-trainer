@@ -203,3 +203,15 @@ textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;backgro
 .jhint{max-width:640px;margin:10px auto 0;text-align:center}.hbox{text-align:left;padding:12px 14px;border-radius:14px;border:2px dashed var(--line);background:var(--card)}.hbox .ess{margin:6px 0 0}
 .pace{margin:6px 0 10px;font-size:13px;color:var(--mut);text-align:center}.pace.late{color:var(--ko);font-weight:700}
 .jsc{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:600px){.jsc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Accueil : choix du sous-test */
+.land{padding-bottom:clamp(32px,6vw,72px);min-height:calc(100vh - 190px)}.land .lead{color:#c9cbd0}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}@media(max-width:760px){.doors{grid-template-columns:1fr}}
+.door{background:#26282d;color:#f2f2ef;border-radius:20px;padding:clamp(20px,3vw,32px);display:flex;flex-direction:column}
+.door.dy{background:var(--y);color:var(--yi)}.door h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}.door .row{margin-top:auto;padding-top:12px}
+.tiles{display:flex;gap:6px;margin-bottom:18px}.tiles i{font-style:normal;font-weight:800;font-size:18px;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:#3a3c42}.dy .tiles i{background:var(--yi);color:var(--y)}
+.btn.dk{background:var(--yi);color:var(--y);border-color:var(--yi)}.btn.dl{background:transparent;color:var(--yi);border-color:var(--yi)}
+.cmg{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}@media(max-width:860px){.cmg{grid-template-columns:1fr}}
+.cmr{list-style:none;padding:0;margin:0;display:grid;gap:12px}.cmr li{display:flex;gap:14px;align-items:flex-start}.cmr li>b{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:var(--y);color:var(--yi);font-weight:800;font-size:18px}
+.hero .back{color:#c9cbd0}.hero h1{margin-bottom:16px}.land h1{margin-bottom:8px}
+.cmg{margin-bottom:16px}.cmg h3{margin:18px 0 6px}
