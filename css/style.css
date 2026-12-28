@@ -200,3 +200,6 @@ textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;backgro
 .thist.jh li{grid-template-columns:7.5em 1fr 1fr auto}
 @media(max-width:600px){.thist.jh li{grid-template-columns:1fr 1fr;row-gap:2px}.thist.jh li>span:first-child{grid-column:1/-1;font-weight:700}.jsc b{font-size:22px}}
 .din{font:inherit;margin-top:6px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.jhint{max-width:640px;margin:10px auto 0;text-align:center}.hbox{text-align:left;padding:12px 14px;border-radius:14px;border:2px dashed var(--line);background:var(--card)}.hbox .ess{margin:6px 0 0}
+.pace{margin:6px 0 10px;font-size:13px;color:var(--mut);text-align:center}.pace.late{color:var(--ko);font-weight:700}
+.jsc{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:600px){.jsc{grid-template-columns:repeat(2,minmax(0,1fr))}}

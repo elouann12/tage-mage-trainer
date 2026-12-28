@@ -1,7 +1,7 @@
-// Séance du jour : 30 minutes chaque jour, en 3 étapes.
-//   1. Cours : 8 questions de cours (règles à reconnaître, « Teste-toi » à se rappeler).
-//   2. Méthode : 6 énoncés « Quelle méthode ? », sans calculer.
-//   3. Test : 15 questions à 5 choix en 20 minutes, correction à la fin.
+// Séance du jour : une trentaine de minutes chaque jour, en 3 étapes.
+//   1. Cours appliqué : 6 calculs directs, un par notion, avec un rappel du cours si besoin et la correction tout de suite.
+//   2. Méthode puis calcul : 5 énoncés ; on choisit l'outil, puis on fait le calcul.
+//   3. Test : 15 questions à 5 choix en 20 minutes (le temps d'un sous-test), surtout des problèmes rédigés.
 // Les chapitres tournent (tout le programme revient en 5 séances) et les points faibles s'ajoutent.
 // Chaque erreur entre dans un carnet : elle revient le lendemain, puis 3 jours plus tard, avec d'autres nombres.
 // Ce fichier ne touche pas à l'affichage : il prépare les questions et tient le carnet.
@@ -13,11 +13,11 @@ import { methodItem, methodById, methodsOf } from './methodes.js';
 export const CORE = CHAPTERS.filter(c => !c.bonus);
 const CH = Object.fromEntries(CHAPTERS.map(c => [c.id, c]));
 export const GROUPS = 5;                              // tout le programme revient en 5 séances
-export const SIZE = { cours: 8, flash: 2, meth: 6, test: 15 };
+export const SIZE = { cours: 6, meth: 5, test: 15, pb: 11 };
 export const STEPS = [
-  { k: 'cours', name: 'Cours', min: 5, sub: '8 questions : reconnaître une règle, se rappeler une réponse du cours' },
-  { k: 'meth', name: 'Quelle méthode ?', min: 5, sub: '6 énoncés : trouver le type de problème et l’outil, sans calculer' },
-  { k: 'test', name: 'Test chronométré', min: 20, sub: '15 questions à 5 choix en 20 minutes, correction à la fin' },
+  { k: 'cours', name: 'Cours appliqué', min: 5, sub: '6 calculs, un par notion du jour : un rappel du cours si tu bloques, la correction tout de suite' },
+  { k: 'meth', name: 'Méthode puis calcul', min: 8, sub: '5 énoncés : tu choisis l’outil, puis tu fais le calcul jusqu’au bout' },
+  { k: 'test', name: 'Test type TAGE MAGE', min: 20, sub: '15 questions à 5 choix en 20 minutes, le temps d’un sous-test : surtout des problèmes rédigés, du plus court au plus long, correction à la fin' },
 ];
 
 /* ---------- Quels chapitres aujourd'hui ---------- */
@@ -46,47 +46,52 @@ export function qMark(k, ok) {
 }
 export const qDrop = k => { const q = S.daily.q, i = q.findIndex(x => x.k === k); if (i >= 0) q.splice(i, 1); };
 
-/* ---------- Questions de cours ---------- */
-// Une carte par règle des cours (« Nom → règle ») et une carte par « Teste-toi ».
-// Les mauvais choix viennent d'abord du même bloc de cours (notions voisines à ne pas confondre),
-// puis de chapitres d'une autre partie (jamais d'un autre bloc du même chapitre, où une règle peut se répéter).
-const clean = h => String(h).replace(/^\d+\s*·\s*/, '');
-// Règles écartées des cartes : exemples chiffrés, étapes numérotées, intitulés trop vagues sans leur contexte.
-const SKIP = (ch, name, block) => /^(Exemple|Au TAGE MAGE|Tableaux?)$/.test(name) || /^Les bases 100$/.test(block) || ((ch === 'equations' || ch === 'systemes') && /^\d$/.test(name));
-// Formulation de la question quand l'intitulé seul ne suffit pas.
-const ASK = { divisibilite: n => [`Divisible par ${n}`, 'Quel critère ?'], premiers: n => [`${n} n’est pas premier`, 'Quelle décomposition ?'] };
-let BANK = null;
-export function bank() {
-  if (BANK) return BANK; BANK = {};
-  for (const c of CORE) {
-    const list = [];
-    c.lesson.forEach((b, bi) => {
-      const seen = new Set();
-      (b.rules || []).forEach(([name, rule, ex], ri) => { if (seen.has(rule) || SKIP(c.id, name, clean(b.h))) return; seen.add(rule); const [nm, ask] = ASK[c.id] ? ASK[c.id](name) : [name, 'Quelle est la règle ?']; list.push({ id: `${c.id}#${bi}#${ri}`, ch: c.id, bi, name: nm, ask, rule, ex, block: clean(b.h) }); });
-      if (b.check) list.push({ id: `${c.id}#${bi}#c`, ch: c.id, bi, fc: true, q: b.check.q, a: b.check.a, block: clean(b.h) });
-    });
-    BANK[c.id] = list;
+/* ---------- Types de questions ---------- */
+// Chaque générateur est classé une fois : « pb » si ses énoncés sont des problèmes rédigés (70 caractères ou plus en moyenne),
+// « calc » sinon (calcul direct). L'étape 1 prend des calculs directs, le test surtout des problèmes.
+let KIND = null; const LEN = {};
+export function kinds() {
+  if (KIND) return KIND; KIND = {};
+  for (const c of CORE) { KIND[c.id] = {}; for (const [k, f] of Object.entries(c.gens)) { let L = 0, n = 0; for (let i = 0; i < 6; i++) { try { L += String(f().q).replace(/<[^>]+>/g, '').length; n++; } catch (e) { /* générateur à éviter */ } } if (n) { KIND[c.id][k] = L / n >= 70 ? 'pb' : 'calc'; (LEN[c.id] ||= {})[k] = L / n; } } }
+  return KIND;
+}
+export const kindOf = it => kinds()[it.ch]?.[it.gk] || 'calc';
+// Tire un générateur du chapitre, du type voulu si possible, selon les poids du chapitre.
+// minLen écarte les calculs trop courts (« 14 + 28 ») là où il faut des questions du niveau de l'examen.
+export function pickGen(ch, kind, minLen = 0) {
+  const K = kinds()[ch] || {}, w = CH[ch].w || {}, ks = Object.keys(K).filter(k => (!kind || K[k] === kind) && LEN[ch][k] >= minLen);
+  if (!ks.length) return null;
+  let r = Math.random() * ks.reduce((s, k) => s + (w[k] || 1), 0);
+  for (const k of ks) { r -= w[k] || 1; if (r < 0) return k; }
+  return ks[0];
+}
+const hasKind = (ch, kind, minLen = 0) => !!pickGen(ch, kind, minLen);
+// Ajoute une question au format 5 choix, sans doublon d'énoncé.
+// Pas plus de maxSame questions du même type (chapitre + générateur), ni de maxCh du même chapitre.
+function adder(out, mk, toTest, maxSame = 1, maxCh = 3, minLen = 0) {
+  return (ch, kind, gk, rk) => {
+    if (out.filter(o => o.ch === ch).length >= maxCh) return false;
+    for (let t = 0; t < 15; t++) {
+      const k = gk || pickGen(ch, kind, minLen) || pickGen(ch, null, minLen) || pickGen(ch);
+      if (!gk && out.filter(o => o.ch === ch && o.gk === k).length >= maxSame) continue;
+      const it = toTest(mk(ch, k)); if (it && !out.some(o => o.q === it.q)) { if (rk) it.rk = rk; out.push(it); return true; }
+    }
+    return false;
+  };
+}
+
+/* ---------- Étape 1 : cours appliqué ---------- */
+// Un calcul direct par chapitre du jour (rotation + points faibles), d'abord ceux du carnet d'erreurs.
+export function buildCours(p, mk, toTest, n = SIZE.cours) {
+  const out = [], add = adder(out, mk, toTest);
+  for (const e of qDue('cours:')) {
+    if (out.length >= 2) break;
+    const [, ch, gk] = e.k.split(':');
+    if (e.k.includes('#') || !CH[ch] || !add(ch, null, gk, e.k)) qDrop(e.k);   // '#' : ancienne carte de règle, retirée
   }
-  return BANK;
-}
-export const cardById = id => { const ch = id.split('#')[0]; return (bank()[ch] || []).find(x => x.id === id) || null; };
-export function cardItem(card) {
-  if (card.fc) return { kind: 'fc', id: card.id, ch: card.ch, block: card.block, q: card.q, a: card.a };
-  const B = bank(), part = CH[card.ch].part, d = [];
-  const push = r => { if (d.length < 4 && r !== card.rule && !d.includes(r)) d.push(r); };
-  shuf(B[card.ch].filter(x => !x.fc && x.bi === card.bi && x.id !== card.id).map(x => x.rule)).forEach(push);
-  shuf(CORE.filter(c => c.part !== part).flatMap(c => B[c.id].filter(x => !x.fc).map(x => x.rule))).forEach(push);
-  return { kind: 'rule', id: card.id, ch: card.ch, block: card.block, name: card.name, ask: card.ask, ex: card.ex || '', c: shuf([card.rule, ...d]), v: card.rule, a: card.rule };
-}
-export function buildCours(p, n = SIZE.cours, nfc = SIZE.flash) {
-  const out = [], cs = S.daily.cs;
-  for (const e of qDue('cours:')) { if (out.length >= 3) break; const c = cardById(e.k.slice(6)); if (c) out.push({ ...cardItem(c), rk: e.k }); else qDrop(e.k); }
-  const chs = shuf([...new Set([...p.rot, ...p.weak])]).filter(id => bank()[id]);
-  // Les cartes les moins revues passent en premier : au fil des séances, tout le cours y passe.
-  const pools = chs.map(id => shuf(bank()[id]).sort((a, b) => (cs[a.id] ?? -1) - (cs[b.id] ?? -1)));
-  const take = (fc, max) => { let i = 0, guard = 0; while (out.filter(x => (x.kind === 'fc') === fc).length < max && guard++ < 200 && pools.length) { const pool = pools[i++ % pools.length], c = pool.find(x => !!x.fc === fc && !out.some(o => o.id === x.id)); if (c) out.push(cardItem(c)); } };
-  const fcNow = out.filter(x => x.kind === 'fc').length;
-  take(true, Math.max(fcNow, nfc)); take(false, n - Math.max(fcNow, nfc));
+  const chs = shuf([...new Set([...p.rot, ...p.weak])]).filter(ch => !out.some(o => o.ch === ch));
+  let i = 0, guard = 0;
+  while (out.length < n && guard++ < 60) { const ch = chs[i++ % chs.length]; add(ch, hasKind(ch, 'calc') ? 'calc' : null); }
   return shuf(out).slice(0, n);
 }
 
@@ -100,15 +105,21 @@ export function buildMeth(p, n = SIZE.meth) {
   return shuf(out);
 }
 
-/* ---------- Test de 15 questions ---------- */
-// mk(chapitre, générateur?) fabrique une question ; toTest la met au format 5 choix.
+/* ---------- Étape 3 : test de 15 questions ---------- */
+// Comme un sous-test de calcul : tout le programme peut tomber, avec une majorité de problèmes rédigés.
+// Composition : jusqu'à 4 questions du carnet, 2 par point faible, puis les chapitres du jour et le reste du programme.
+// Ordre : les calculs directs d'abord, puis les problèmes du plus court au plus long.
 export function buildTest(p, mk, toTest, N = SIZE.test) {
-  const out = [];
-  const add = (ch, gk, rk) => { for (let t = 0; t < 15; t++) { const it = toTest(mk(ch, gk)); if (it && !out.some(o => o.q === it.q)) { if (rk) it.rk = rk; out.push(it); return true; } } return false; };
-  for (const e of shuf(qDue('test:')).slice(0, 4)) { const [, ch, gk] = e.k.split(':'); if (!CH[ch] || !add(ch, gk, e.k)) qDrop(e.k); }
-  for (const ch of p.weak) for (let j = 0; j < 2 && out.length < N; j++) add(ch);
+  const MIN = 15, out = [], add = adder(out, mk, toTest, 1, 3, MIN), nPb = () => out.filter(it => kindOf(it) === 'pb').length;
+  for (const e of shuf(qDue('test:')).slice(0, 4)) { const [, ch, gk] = e.k.split(':'); if (!CH[ch] || !add(ch, null, gk, e.k)) qDrop(e.k); }
+  for (const ch of p.weak) for (let j = 0; j < 2 && out.length < N; j++) add(ch, hasKind(ch, 'pb') ? 'pb' : null);
   const rot = shuf(p.rot); let i = 0, guard = 0;
-  while (out.length < N && guard++ < 300) add(rot[i++ % rot.length]);
-  guard = 0; while (out.length < N && guard++ < 300) add(rnd(CORE).id);   // filet de sécurité
-  return shuf(out).slice(0, N);
+  while (out.length < N && guard++ < 300) {
+    const want = nPb() < SIZE.pb ? 'pb' : 'calc', useRot = Math.random() < 0.5;
+    let ch = useRot ? rot[i++ % rot.length] : rnd(CORE).id;
+    if (!hasKind(ch, want, MIN)) { const alt = shuf(useRot ? rot : CORE.map(c => c.id)).find(id => hasKind(id, want, MIN)) || shuf(CORE.map(c => c.id)).find(id => hasKind(id, want, MIN)); if (alt) ch = alt; }
+    add(ch, want);
+  }
+  const len = it => String(it.q).replace(/<[^>]+>/g, '').length;
+  return out.slice(0, N).sort((a, b) => (kindOf(a) === 'pb') - (kindOf(b) === 'pb') || len(a) - len(b));
 }

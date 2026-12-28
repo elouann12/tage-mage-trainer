@@ -25,7 +25,7 @@ console.log("questions", n, "erreurs", errs); if (errs) process.exit(1);
   const { METHODS, methodItem } = await import('../js/methodes.js');
   const { toTest, rnd } = await import('../js/lib.js');
   const ids = new Set(CHAPTERS.map(c => c.id)); let bad = 0, n = 0;
-  for (const m of METHODS) { if (!ids.has(m.ch)) { bad++; console.log('méthode sans chapitre', m.id); } for (let i = 0; i < 50; i++) { const q = m.q(); if (typeof q !== 'string' || /undefined|NaN/.test(q)) { bad++; console.log('énoncé', m.id, q); break; } } }
+  for (const m of METHODS) { if (!ids.has(m.ch)) { bad++; console.log('méthode sans chapitre', m.id); } for (let i = 0; i < 50; i++) { const q = m.q(); if (typeof q.q !== 'string' || /undefined|NaN/.test(JSON.stringify(q))) { bad++; console.log('énoncé', m.id, q); break; } } }
   for (let i = 0; i < 3000; i++) { const it = methodItem(i % 2 ? null : rnd(METHODS).ch); n++; if (it.c.length !== 5 || new Set(it.c).size !== 5 || !it.c.includes(it.v)) { bad++; console.log('qcm méthode', it); break; } }
   const conv = {};
   for (const c of CHAPTERS) { let okc = 0; for (let i = 0; i < 200; i++) { const raw = c.gens[rnd(Object.keys(c.gens))](); const it = toTest({ ...raw, s: raw.s ?? raw.a }); if (!it) continue; okc++; n++; if (new Set(it.c).size !== it.c.length || !it.c.includes(it.v) || it.c.some(x => /undefined|NaN/.test(x))) { bad++; console.log('qcm test', c.id, it.q, it.c, it.v); break; } } conv[c.id] = okc / 2; }
@@ -33,41 +33,44 @@ console.log("questions", n, "erreurs", errs); if (errs) process.exit(1);
   if (bad) process.exitCode = 1;
 }
 
-// Séance du jour : cartes de cours, méthodes, test de 15 questions
+// Séance du jour : cours appliqué, méthode puis calcul, test de 15 questions
 {
   const J = await import('../js/jour.js');
   const { toTest } = await import('../js/lib.js');
-  const { methodItem, methodsOf } = await import('../js/methodes.js');
+  const { methodItem, METHODS: MS } = await import('../js/methodes.js');
   const CH = Object.fromEntries(CHAPTERS.map(c => [c.id, c]));
   const wk = c => { const ks = Object.keys(c.gens), w = c.w || {}, tot = ks.reduce((s, k) => s + (w[k] || 1), 0); let r = Math.random() * tot; for (const k of ks) { r -= w[k] || 1; if (r < 0) return k; } return ks[0]; };
   const mk = (ch, gk) => { const c = CH[ch]; if (!gk || !c.gens[gk]) gk = wk(c); const it = c.gens[gk](); return { ...it, ch, gk, s: it.s ?? it.a }; };
-  let bad = 0, n = 0; const B = J.bank();
+  let bad = 0, n = 0;
   const fail = (m, o) => { bad++; if (bad < 20) console.log('JOUR', m, JSON.stringify(o).slice(0, 300)); };
-  for (const [ch, list] of Object.entries(B)) for (const card of list) for (let i = 0; i < 5; i++) {
-    const it = J.cardItem(card); n++;
-    if (it.kind === 'fc') { if (!it.q || !it.a) fail('fc vide', it); break; }
-    if (it.c.length !== 5 || new Set(it.c).size !== 5 || !it.c.includes(it.v) || it.c.some(x => !x || /undefined|NaN/.test(x)) || !it.name) fail('carte', it);
-  }
-  for (let s = 0; s < 40; s++) {
+  const okQcm = x => x && x.t === 'qcm' && x.c.length === 5 && new Set(x.c).size === 5 && x.c.includes(x.v) && !/undefined|NaN|Infinity/.test(JSON.stringify(x));
+  // Méthode puis calcul : chaque énoncé a un calcul à 5 choix et une correction chiffrée
+  for (const m of MS) for (let i = 0; i < 300; i++) { const it = methodItem(null, m.id); n++; if (it.mid !== m.id || !okQcm(it) || !okQcm(it.calc) || !it.calc.x || it.calc.q !== it.q) { fail('méthode ' + m.id, it); break; } if (/(\d+)\/20/.test(it.calc.c.join(' ')) && it.calc.c.some(c => /^(\d+)\/20$/.test(c) && +c.split('/')[0] > 20)) { fail('note > 20', it.calc.c); break; } }
+  for (let s = 0; s < 60; s++) {
     const p = J.plan(s);
     if (p.rot.length < 4 || p.rot.some(id => !CH[id])) fail('plan', p);
-    const co = J.buildCours(p), me = J.buildMeth(p), te = J.buildTest(p, mk, toTest);
-    if (co.length !== J.SIZE.cours || new Set(co.map(x => x.id)).size !== co.length || co.filter(x => x.kind === 'fc').length < 1) fail('cours', co.map(x => x.id));
-    if (me.length !== J.SIZE.meth || new Set(me.map(x => x.mid)).size !== me.length) fail('méthode', me.map(x => x.mid));
+    const co = J.buildCours(p, mk, toTest), me = J.buildMeth(p), te = J.buildTest(p, mk, toTest);
+    if (co.length !== J.SIZE.cours || co.some(x => !okQcm({ ...x, c: x.c }) && !(x.t === 'qcm' && x.c.includes(x.v))) || new Set(co.map(x => x.q)).size !== co.length) fail('cours', co.map(x => x.q));
+    if (co.some(x => !x.x || !CH[x.ch] || !x.gk)) fail('cours sans correction', co.find(x => !x.x));
+    if (me.length !== J.SIZE.meth || new Set(me.map(x => x.mid)).size !== me.length || me.some(x => !x.calc)) fail('méthode', me.map(x => x.mid));
     if (te.length !== J.SIZE.test || new Set(te.map(x => x.q)).size !== te.length || te.some(x => x.t !== 'qcm' || !x.c.includes(x.v) || new Set(x.c).size !== x.c.length)) fail('test', te.map(x => x.q));
+    const pb = te.filter(x => J.kindOf(x) === 'pb').length; if (pb < 8) fail('test pas assez de problèmes ' + pb, te.map(x => x.gk));
+    const firstPb = te.findIndex(x => J.kindOf(x) === 'pb'); if (te.slice(firstPb).some(x => J.kindOf(x) !== 'pb')) fail('ordre du test', te.map(x => J.kindOf(x)));
     n += co.length + me.length + te.length;
   }
   // Tous les chapitres reviennent en 5 séances
   const cov = new Set(); for (let s = 0; s < J.GROUPS; s++) J.groupOf(s).forEach(id => cov.add(id));
   if (cov.size !== J.CORE.length) fail('rotation incomplète', [...cov]);
-  // Carnet d'erreurs : raté → demain ; puis juste deux fois (à échéance) → sorti
+  // Carnet d'erreurs : raté → demain ; puis juste deux fois (à échéance) → sorti ; ancienne carte de règle retirée
   const { S } = await import('../js/store.js');
   J.qMark('test:vitesse:moy', false); const e = S.daily.q.find(x => x.k === 'test:vitesse:moy');
   if (!e || e.st !== 0) fail('carnet ajout', S.daily.q);
   e.due = '2000-01-01'; J.qMark('test:vitesse:moy', true); if (e.st !== 1) fail('carnet palier', e);
   e.due = '2000-01-01'; J.qMark('test:vitesse:moy', true); if (S.daily.q.some(x => x.k === 'test:vitesse:moy')) fail('carnet sortie', S.daily.q);
-  // Méthode reposée à l'identique
-  for (const m of (await import('../js/methodes.js')).METHODS) { const it = methodItem(null, m.id); if (it.mid !== m.id) fail('méthode id', m.id); }
-  console.log('séance du jour', n, 'erreurs', bad, '| cartes', Object.values(B).flat().length);
+  S.daily.q.push({ k: 'cours:geometrie#3#1', st: 0, due: '2000-01-01' }, { k: 'cours:vitesse:moy', st: 0, due: '2000-01-01' });
+  const co = J.buildCours(J.plan(0), mk, toTest);
+  if (S.daily.q.some(x => x.k.includes('#'))) fail('ancienne carte gardée', S.daily.q);
+  if (!co.some(x => x.rk === 'cours:vitesse:moy')) fail('carnet non reposé au cours', co.map(x => x.rk));
+  console.log('séance du jour', n, 'erreurs', bad);
   if (bad) process.exitCode = 1;
 }
