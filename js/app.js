@@ -5,6 +5,7 @@ import { methodItem, methodsOf } from './methodes.js';
 import { rnd, shuf, g, fr, esc, check, wrongs, toTest } from './lib.js';
 import { CM } from './conditions/index.js';
 import { lettre, suffit } from './conditions/moteur.js';
+import * as PG from './programme-vue.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -55,7 +56,7 @@ function topbar() {
   const gear = ['reglages', ICON.gear + '<span class="dsk"> Réglages</span>'];
   document.body.dataset.sub = SUB;
   const nav = !SUB ? [['calcul', 'Calcul'], ['conditions', 'Conditions minimales'], ['progres', 'Progrès'], gear]
-    : SUB === 'cm' ? [['conditions', 'Parcours'], ['conditions-fiches', 'Fiches'], ['conditions-test', 'Test'], ['progres', 'Progrès'], gear] : [['calcul', 'Parcours'], ['jour', 'Séance<span class="dsk"> du jour</span>'], ['revision', 'Fiches'], ['test', 'Test'], ['progres', 'Progrès'], gear];
+    : SUB === 'cm' ? [['conditions', 'Parcours'], ['conditions-fiches', 'Fiches'], ['conditions-test', 'Test'], ['progres', 'Progrès'], gear] : [['calcul', 'Parcours'], ['programme', 'Programme'], ['revision', 'Fiches'], ['test', 'Test'], ['progres', 'Progrès'], gear];
   $('#tb').innerHTML = `<a class="brand" href="#accueil"><span class="flag" aria-hidden="true"></span><span>Circuit <b>TAGE MAGE</b></span></a>
   <nav aria-label="Navigation">${nav.map(([k, l]) => `<a href="#${k}" ${h === k ? 'aria-current="page"' : ''}${k === 'reglages' ? ' aria-label="Réglages"' : ''}>${l}</a>`).join('')}</nav>
   <div class="pills"><span class="pill fl" title="Jours d’affilée">${ICON.flame}${st}</span><span class="pill lv" title="${g(S.xp)} XP">Niv. ${L}</span></div>`;
@@ -65,14 +66,14 @@ function topbar() {
 function landing() {
   const ms = CORE.map(c => mastery(c.id)).filter(m => m !== null), avg = ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length) : null;
   const mcm = CM.map(c => mastery(c.id)).filter(m => m !== null);
-  const jc = curJ(), jd = S.daily.hist.some(h => h.d === today()), ex = S.set.exam, jx = ex ? daysUntil(ex) : null;
+  const ex = S.set.exam, jx = ex ? daysUntil(ex) : null;
   app.innerHTML = nb(`<section class="band hero land"><div class="wrap">
   <h1>Révision TAGE MAGE</h1><p class="lead">Choisis le sous-test que tu veux travailler.${jx !== null && jx >= 0 ? ` <b>J − ${jx}</b> avant l’examen.` : ''}</p>
   <div class="doors">
     <article class="door dy"><div class="tiles" aria-hidden="true"><i>%</i><i>÷</i><i>√</i><i>π</i><i>x²</i></div><h2>Calcul</h2>
-      <p>${CORE.length} chapitres de cours et de jeux, la séance du jour, les fiches et les tests chronométrés.</p>
+      <p>${CORE.length} chapitres de cours et de jeux, un programme de 30 minutes par jour, les fiches et les tests chronométrés.</p>
       <p class="sm">${avg === null ? 'Pas encore commencé' : `${ms.length} chapitre${ms.length > 1 ? 's' : ''} travaillé${ms.length > 1 ? 's' : ''} · maîtrise ${avg} %`}</p>
-      <div class="row"><a class="btn dk" href="#calcul">Ouvrir le calcul</a><a class="btn dl" href="#jour">${jc ? 'Reprendre ma séance' : jd ? 'Séance du jour faite' : 'Séance du jour'}</a></div></article>
+      <div class="row"><a class="btn dk" href="#calcul">Ouvrir le calcul</a><a class="btn dl" href="#programme">${PG.resume().btn}</a></div></article>
     <article class="door dr"><div class="tiles" aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i><i>E</i></div><h2>Conditions minimales</h2>
       <p>Décider si les informations suffisent pour répondre, sans forcément faire le calcul.</p>
       <p class="sm">${CM.length} chapitres pour l’instant${mcm.length ? ` · ${mcm.length} travaillé${mcm.length > 1 ? 's' : ''} · maîtrise ${Math.round(mcm.reduce((a, b) => a + b, 0) / mcm.length)} %` : ''}</p>
@@ -123,14 +124,13 @@ const ficheCh = c => `<article class="rev" id="r-${c.id}">
 
 /* ---------- Calcul : tableau de bord et parcours ---------- */
 function home() {
-  const L = level(S.xp), cur = S.xp - xpFor(L), need = xpFor(L + 1) - xpFor(L), st = streak(), errs = errOf('calc').length;
-  const jc = curJ(), jd = S.daily.hist.some(h => h.d === today()), jp = jc ? jc.plan : plan();
+  const L = level(S.xp), cur = S.xp - xpFor(L), need = xpFor(L + 1) - xpFor(L), st = streak(), errs = errOf('calc').length, pr = PG.resume();
   const got = BADGES.filter(b => S.badges[b[0]]);
   app.innerHTML = `
   <section class="band hero"><div class="wrap"><a class="back" href="#accueil">← Accueil</a><h1>Calcul</h1></div><div class="wrap hg">
     <div class="hc lvl"><p class="sm">${rank(L)}</p><p class="hbig">Niveau ${L}</p><div class="xpbar"><i style="width:${cur / need * 100}%"></i></div><p class="sm">${g(S.xp)} XP · encore ${g(need - cur)} pour le niveau ${L + 1}</p></div>
     <div class="hc stk"><div class="fl">${ICON.flame}<span class="hbig">${st}</span></div><p class="sm">jour${st > 1 ? 's' : ''} d’affilée${st ? '' : ' : lance une session aujourd’hui'}</p><div class="week">${last7().map(d => `<span class="${S.days.includes(d.k) ? 'on' : ''} ${d.k === today() ? 'td' : ''}" title="${d.l}">${d.l.slice(0, 2)}</span>`).join('')}</div></div>
-    <div class="hc defi"><p class="sm">Séance du jour · 30 min</p><h2>${jc ? `En cours : étape ${Math.min(jc.step, 2) + 1} sur 3` : jd ? 'Séance faite aujourd’hui' : 'Cours, méthode, puis test de 15 questions'}</h2><p class="sm">${jp.rot.map(id => CH[id].title).join(', ')}${jp.weak.length ? ' + tes points faibles' : ''}</p><a class="btn y" href="#jour">${jc ? 'Reprendre la séance' : jd ? 'Voir ma séance' : 'Commencer la séance'}</a></div>
+    <div class="hc defi"><p class="sm">Programme · 30 min par jour</p><h2>${pr.titre}</h2><p class="sm">${pr.sous}</p><a class="btn y" href="#programme">${pr.btn}</a></div>
   </div></section>
   ${smartBand()}
   <section class="band revcta"><div class="wrap"><div class="ctabox"><div><h2>Tu reprends après une pause ?</h2><p class="mut">Révision express : l’essentiel et les pièges de tous les chapitres sur une seule page, puis un quiz de 20 questions qui les fait tous tourner.</p></div><div class="row"><a class="btn k" href="#revision">Ouvrir la révision</a><button class="btn y" data-go="mix">Quiz de révision</button></div></div></div></section>
@@ -200,7 +200,7 @@ function gamesGrid(c) {
 
 /* ---------- Moteur de jeu ---------- */
 let R = null, tick = null, tmo = null, J = null;   // J : carte en cours de la séance du jour
-function stopRun() { clearInterval(tick); clearTimeout(tmo); R = null; J = null; }
+function stopRun() { clearInterval(tick); clearTimeout(tmo); R = null; J = null; PG.stop(); }
 function wkey(c) { const w = c.w || {}, ks = Object.keys(c.gens), tot = ks.reduce((s, k) => s + (w[k] || 1), 0); let r = Math.random() * tot; for (const k of ks) { r -= w[k] || 1; if (r < 0) return k; } return ks[0]; }
 function mkItem(c, k) {
   if (k === 'methode') return methodsOf(c.id).length ? methodItem(c.id) : methodItem();
@@ -632,11 +632,12 @@ function settings() {
 function route() {
   stopRun();
   const h = decodeURIComponent(location.hash.slice(1)) || 'accueil', id0 = h.replace(/-jeux$/, '');
-  if (h.startsWith('conditions') || (isCm(h) && CH[id0])) SUB = 'cm'; else if (['calcul', 'jour', 'revision', 'test'].includes(h) || CH[id0]) SUB = 'calc'; else if (!['progres', 'trophees', 'reglages'].includes(h)) SUB = '';
+  if (h.startsWith('conditions') || (isCm(h) && CH[id0])) SUB = 'cm'; else if (['calcul', 'programme', 'jour', 'revision', 'test'].includes(h) || CH[id0]) SUB = 'calc'; else if (!['progres', 'trophees', 'reglages'].includes(h)) SUB = '';
   topbar();
   if (h === 'revision') revision();
   else if (h === 'trophees' || h === 'progres') progressPage();
   else if (h === 'test') testPage();
+  else if (h === 'programme') PG.page();
   else if (h === 'jour') jourPage();
   else if (h === 'reglages') settings();
   else if (h === 'calcul') home();
@@ -716,4 +717,5 @@ document.addEventListener('keydown', e => {
   else if (R.ans && e.key === 'Enter' && !inInput && e.target.tagName !== 'BUTTON') { e.preventDefault(); next(); }
 });
 
+PG.init({ app, $, nb, CH, mkItem, topbar, addXp, badges, hintBox, qsize, mmss, plural, dateFr, toast, route });
 route();

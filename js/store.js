@@ -10,10 +10,12 @@ const BASE = () => ({
   srs: {}, spd: {}, tests: [],
   // Séance du jour (déc. 2026) : nombre de séances, historique, carnet d'erreurs, cartes de cours vues, séance en cours.
   daily: { n: 0, hist: [], q: [], cs: {}, cur: null },
+  // Programme de 30 minutes (janv. 2027) : séances faites, historique, séance en cours.
+  prog: { n: 0, hist: [], cur: null },
 });
 function load() {
   const d = BASE();
-  try { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); if (t) return { ...d, ...t, set: { ...d.set, ...t.set }, stats: { ...d.stats, ...t.stats }, daily: { ...d.daily, ...t.daily } }; } catch (e) { /* stockage indisponible */ }
+  try { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); if (t) return { ...d, ...t, set: { ...d.set, ...t.set }, stats: { ...d.stats, ...t.stats }, daily: { ...d.daily, ...t.daily }, prog: { ...d.prog, ...t.prog } }; } catch (e) { /* stockage indisponible */ }
   return d;
 }
 export const S = load();

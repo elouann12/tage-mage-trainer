@@ -74,3 +74,24 @@ console.log("questions", n, "erreurs", errs); if (errs) process.exit(1);
   console.log('séance du jour', n, 'erreurs', bad);
   if (bad) process.exitCode = 1;
 }
+
+// Programme de 30 minutes : premières lignes, couverture de tous les chapitres, séances complètes
+{
+  const M = await import('../js/methodes.js'), PR = await import('../js/programme.js'), { S } = await import('../js/store.js'), { toTest } = await import('../js/lib.js');
+  const CH = Object.fromEntries(CHAPTERS.map(c => [c.id, c])); let bad = 0, n = 0;
+  const fail = (m, o) => { bad++; if (bad < 20) console.log('PROGRAMME', m, JSON.stringify(o).slice(0, 300)); };
+  const mk = (ch, gk) => { const c = CH[ch], k = gk && c.gens[gk] ? gk : Object.keys(c.gens)[Math.floor(Math.random() * Object.keys(c.gens).length)], it = c.gens[k](); return { ...it, ch, gk: k, s: it.s ?? it.a }; };
+  const okL = it => it.c.length === 4 && new Set(it.c).size === 4 && it.c.includes(it.v) && it.calc.c.length === 5 && new Set(it.calc.c).size === 5 && it.calc.c.includes(it.calc.v) && it.calc.x && !/undefined|NaN|Infinity/.test(JSON.stringify(it));
+  for (const m of M.METHODS) { if (!M.SIG[m.id]) fail('signal manquant', m.id); for (let i = 0; i < 400; i++) { const it = M.lineItem(m.id); n++; if (!okL(it)) { fail('première ligne ' + m.id, it); break; } } }
+  const ms = PR.SEANCES.flatMap(s => s.m), cs = new Set(PR.SEANCES.flatMap(s => s.ch));
+  if (new Set(ms).size !== ms.length || ms.length !== M.METHODS.length || ms.some(id => !M.methodById(id))) fail('méthodes des séances', ms.length + ' / ' + M.METHODS.length);
+  for (const c of CHAPTERS) if (!c.bonus && !cs.has(c.id)) fail('chapitre oublié', c.id);
+  for (let r = 0; r < 20; r++) for (let k = 0; k < PR.TOTAL; k++) {
+    const C = PR.build(k, mk, toTest); n++;
+    if (C.obj.items.length !== PR.NB.obj || C.auto.items.length !== PR.NB.auto || (k > 1 && C.rap.items.length !== PR.NB.rap) || (k === 0 && C.pas[0] !== 'sig')) fail('séance ' + k, { o: C.obj.items.length, a: C.auto.items.length, r: C.rap.items.length, p: C.pas });
+    if (k < PR.N && PR.SEANCES[k].m.some(id => !C.obj.items.some(it => it.mid === id))) fail('méthode absente, séance ' + k, C.obj.items.map(x => x.mid));
+    if ([...C.rap.items, ...C.obj.items].some(it => !okL(it))) fail('énoncé, séance ' + k, C.obj.items.find(it => !okL(it)));
+  }
+  S.prog.n = 0; const D = PR.dates(); if (Object.keys(D).length !== PR.TOTAL) fail('dates', D);
+  console.log('programme', n, 'erreurs', bad); if (bad) process.exitCode = 1;
+}
